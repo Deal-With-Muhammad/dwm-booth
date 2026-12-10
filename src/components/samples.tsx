@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { layoutOrThrow, shotsIn, type LayoutId } from "@/booth/layouts";
 import { filterOrDefault } from "@/booth/filters";
 import { templateOrDefault } from "@/templates/templates";
-import { placeholderShots } from "@/booth/placeholder";
+import { sampleShots } from "@/booth/samples";
 import type { CellContent } from "@/booth/render";
 import { Strip } from "./strip";
 
-/** A strip filled with stand-in frames, for showing a design off. */
+/** A strip filled with real sample photographs, for showing a design off. */
 export function SampleStrip({
   template,
   layout = "strip-4",
@@ -16,6 +16,7 @@ export function SampleStrip({
   caption,
   width = 420,
   seed = 0,
+  solo = false,
   fitMax,
   className = "",
 }: {
@@ -24,7 +25,10 @@ export function SampleStrip({
   filter?: string;
   caption?: string;
   width?: number;
+  /** Walks the sample list, so two strips side by side hold different faces. */
   seed?: number;
+  /** Use single-person shots only — for previewing the two-people-split layout. */
+  solo?: boolean;
   /** A Tailwind max-height class, when the strip must fit a row rather than fill it. */
   fitMax?: string;
   className?: string;
@@ -34,11 +38,17 @@ export function SampleStrip({
   const f = useMemo(() => filterOrDefault(filter ?? t.suggestedFilter), [filter, t]);
   const [shots, setShots] = useState<CellContent[]>([]);
 
-  // Canvases can only be made in the browser, so the first paint is the paper
-  // on its own and the frames arrive a tick later.
   useEffect(() => {
-    setShots(placeholderShots(shotsIn(l), seed));
-  }, [l, seed]);
+    let live = true;
+    void sampleShots(shotsIn(l), seed, solo)
+      .then((imgs) => {
+        if (live) setShots(imgs);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [l, seed, solo]);
 
   return (
     <Strip
