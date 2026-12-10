@@ -64,9 +64,9 @@ export function HeroPanel() {
         ) : (
           <div className="flex h-full w-full items-center justify-center gap-3 p-5">
             {[
-              { id: "two-cities", seed: 2, tilt: "-2deg", drop: "6px" },
-              { id: "midnight", seed: 6, tilt: "0deg", drop: "0px" },
-              { id: "film-35", seed: 10, tilt: "2.5deg", drop: "10px" },
+              { id: "sticker-club", seed: 2, tilt: "-2deg", drop: "6px" },
+              { id: "flush-black", seed: 6, tilt: "0deg", drop: "0px" },
+              { id: "colour-negative", seed: 10, tilt: "2.5deg", drop: "10px" },
             ].map((s2) => (
               <span
                 key={s2.id}

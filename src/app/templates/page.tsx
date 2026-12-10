@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TEMPLATES } from "@/templates/templates";
-import { CATEGORY_NAMES, type TemplateCategory } from "@/templates/types";
+import { CATEGORY_NAMES, CATEGORY_ORDER } from "@/templates/types";
 import { SampleStrip } from "@/components/samples";
 import { Wordmark } from "@/components/wordmark";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/templates" },
 };
 
-const ORDER = Object.keys(CATEGORY_NAMES) as TemplateCategory[];
+const ORDER = CATEGORY_ORDER;
 
 export default function TemplatesPage() {
   return (

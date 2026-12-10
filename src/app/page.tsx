@@ -9,11 +9,11 @@ import { AccountButton } from "@/components/sign-in";
 
 /** Five finished strips, each named for what it refers to. */
 const SHELF = [
+  { id: "sticker-club", label: "Sticker club — 2×6, 4 frames" },
+  { id: "cat-cafe", label: "Cat café — 2×6, 4 frames" },
+  { id: "colour-negative", label: "Colour negative 400 — 2×6, 4 frames" },
+  { id: "till-receipt", label: "Till receipt — 2×6, 4 frames" },
   { id: "two-cities", label: "Two cities — 2×6, 4 frames" },
-  { id: "midnight", label: "Kiosk black — 2×6, 4 frames" },
-  { id: "film-35", label: "Colour negative — 2×6, 4 frames" },
-  { id: "receipt", label: "Till receipt — 2×6, 4 frames" },
-  { id: "newsprint", label: "Late edition — 2×6, 4 frames" },
 ];
 
 const FAQ = [
@@ -125,7 +125,7 @@ export default function Home() {
             <Link href="/templates" className="nav-link">See all</Link>
           </div>
           <div className="-mx-6 mt-6 flex gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0">
-            {["arcade", "kodak", "sweetheart", "contact-sheet", "airmail", "prom", "oat", "ticket"].map((id, i) => (
+            {["strawberry-milk", "little-road-trip", "garden-gate", "petting-zoo", "love-letter", "flush-black", "cloakroom", "valentines"].map((id, i) => (
               <div key={id} className="w-[124px] shrink-0 rounded-[2px] border border-[var(--hairline)]">
                 <SampleStrip template={id} seed={i * 2 + 1} width={200} />
               </div>

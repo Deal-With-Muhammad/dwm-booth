@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { renderStrip, type CellContent, type RenderOptions } from "@/booth/render";
 import { onPaperLoad } from "@/booth/paper";
+import { onStickerLoad } from "@/booth/stickers";
 import type { Layout } from "@/booth/layouts";
 import type { Filter } from "@/booth/filters";
 import type { Template } from "@/templates/types";
@@ -60,8 +61,10 @@ export function Strip({
       try {
         const g = renderStrip(ref.current, opts);
         setRatio(g.width / g.height);
-      } catch {
-        /* a browser that cannot draw gets an empty frame rather than a crash */
+      } catch (err) {
+        // A browser that cannot draw gets an empty frame rather than a crash —
+        // but it says so, because a silently blank strip is impossible to debug.
+        console.error("[booth] could not draw the strip", err);
       }
     };
 
@@ -73,9 +76,11 @@ export function Strip({
     }
     // The card stock arrives over the network; redraw once it lands.
     const offPaper = onPaperLoad(draw);
+    const offSticker = onStickerLoad(draw);
     return () => {
       cancelled = true;
       offPaper();
+      offSticker();
     };
   }, [layout, template, filter, shots, width, mirror, caption, code, watermark]);
 

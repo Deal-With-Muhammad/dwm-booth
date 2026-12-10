@@ -1,5 +1,6 @@
 import type { LayoutId } from "@/booth/layouts";
 import type { PaperId } from "@/booth/paper";
+import type { StickerId } from "@/booth/stickers";
 
 /**
  * A template is the paper your photos are printed on: its colour, the shape
@@ -9,17 +10,44 @@ import type { PaperId } from "@/booth/paper";
  * so a new design is a new object in templates.ts, never new drawing code.
  */
 
-export type TemplateCategory = "classic" | "love" | "retro" | "party" | "quiet" | "bold" | "seasonal";
+/**
+ * Eight sets. A design belongs to a set because of what it IS — a film stock, a
+ * document, a sticker sheet — not because of what colour it happens to be.
+ * Within a set, designs differ by material, structure or type; never by hue
+ * alone, which is what made the first fifty read as one design in fifty coats.
+ */
+export type TemplateCategory =
+  | "rebate"
+  | "film"
+  | "document"
+  | "stickers"
+  | "fortwo"
+  | "party"
+  | "quiet"
+  | "seasonal";
 
 export const CATEGORY_NAMES: Record<TemplateCategory, string> = {
-  classic: "Classic booth",
-  love: "For two",
-  retro: "Retro",
+  rebate: "Rebate",
+  film: "Film stock",
+  document: "Document",
+  stickers: "Sticker club",
+  fortwo: "For two",
   party: "Party",
   quiet: "Quiet",
-  bold: "Bold",
   seasonal: "Seasonal",
 };
+
+/** The order the gallery lists them in: plainest first, loudest in the middle. */
+export const CATEGORY_ORDER: TemplateCategory[] = [
+  "stickers",
+  "rebate",
+  "film",
+  "document",
+  "fortwo",
+  "party",
+  "quiet",
+  "seasonal",
+];
 
 /** Where something sits, in fractions of the frame: 0,0 is the top left corner. */
 export interface Anchor {
@@ -54,7 +82,14 @@ export type Mark =
   /** A torn piece of washi tape, rotated. */
   | { kind: "tape"; at: Anchor; width: number; height: number; color?: string; rotate?: number }
   /** A ring, drawn as an outline. */
-  | { kind: "ring"; at: Anchor; size: number; color?: string; thickness?: number };
+  | { kind: "ring"; at: Anchor; size: number; color?: string; thickness?: number }
+  /**
+   * A die-cut sticker pressed onto the paper. `size` is a fraction of the
+   * frame's width; `rotate` is degrees. Stickers belong in the margins, the
+   * gutters and the caption band — a sticker across somebody's face is a
+   * design that has stopped being about the photograph.
+   */
+  | { kind: "sticker"; id: StickerId; at: Anchor; size: number; rotate?: number; opacity?: number };
 
 export interface Template {
   id: string;

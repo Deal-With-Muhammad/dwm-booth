@@ -11,6 +11,7 @@ import { geometryFor, type Geometry, type Layout } from "./layouts";
 import type { Filter } from "./filters";
 import type { Anchor, FontRole, Mark, Paint, Template } from "@/templates/types";
 import { paper as paperStock } from "./paper";
+import { sticker as stickerArt } from "./stickers";
 
 /** Anything we can draw a photo from. */
 export type Shot = CanvasImageSource & { width: number; height: number };
@@ -282,6 +283,19 @@ function drawMark(ctx: CanvasRenderingContext2D, mark: Mark, tpl: Template, g: G
       ctx.fillStyle = mark.color ?? tpl.accent;
       break;
     }
+    case "sticker": {
+      const art = stickerArt(mark.id);
+      if (art && art.width) {
+        const p = at(mark.at, g);
+        const w = mark.size * g.width;
+        const h = (art.height / art.width) * w;
+        ctx.globalAlpha = mark.opacity ?? 1;
+        ctx.translate(p.x, p.y);
+        if (mark.rotate) ctx.rotate((mark.rotate * Math.PI) / 180);
+        ctx.drawImage(art, -w / 2, -h / 2, w, h);
+      }
+      break;
+    }
     case "ring": {
       const p = at(mark.at, g);
       const size = mark.size * unit;
@@ -423,9 +437,12 @@ export function renderStrip(canvas: HTMLCanvasElement, opts: RenderOptions): Geo
     }
   });
 
-  // 4. everything printed on top
+  // 4. everything printed on top, then the stickers, which sit on top of that
+  //    because a sticker is pressed on after the paper comes out.
   for (const mark of tpl.marks) {
-    if (mark.kind !== "band" && mark.kind !== "sprockets") drawMark(ctx, mark, tpl, g, opts);
+    if (mark.kind !== "band" && mark.kind !== "sprockets" && mark.kind !== "sticker") {
+      drawMark(ctx, mark, tpl, g, opts);
+    }
   }
 
   // 5. the caption line under the last photo
@@ -441,6 +458,9 @@ export function renderStrip(canvas: HTMLCanvasElement, opts: RenderOptions): Geo
     drawTracked(ctx, captionText, g.width / 2, footerTop + (g.height - footerTop) / 2, (tpl.caption.tracking ?? 0) * g.width, "center");
     ctx.restore();
   }
+
+  // 5b. the stickers
+  for (const mark of tpl.marks) if (mark.kind === "sticker") drawMark(ctx, mark, tpl, g, opts);
 
   // 6. the locked-design watermark
   if (opts.watermark) {

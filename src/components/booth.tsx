@@ -28,7 +28,7 @@ const PRICE = "$4";
 
 export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean }) {
   const [layoutId, setLayoutId] = useState<LayoutId>("strip-4");
-  const [templateId, setTemplateId] = useState("two-cities");
+  const [templateId, setTemplateId] = useState("sticker-club");
   const [filterId, setFilterId] = useState("film");
   const [caption, setCaption] = useState("");
   const [mirrorPrint, setMirrorPrint] = useState(false);

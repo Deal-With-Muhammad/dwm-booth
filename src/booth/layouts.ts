@@ -1,6 +1,11 @@
 /**
  * How many shots a strip holds and how they sit on the paper.
  *
+ * The margin and the gutter are the SAME on every layout — 0.062 and 0.0221 of
+ * the sheet's width, a 1:2.8 ratio taken from what real booths print. Freezing
+ * them is what makes fifty designs read as one set: a design is then allowed to
+ * differ by material, structure or type, but never by nudging its margins.
+ *
  * Everything is a fraction of the frame's width, so one description prints
  * the same whether it ends up 400px wide on a phone or 1200px in a download.
  */
@@ -33,10 +38,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Four poses down one tall strip. The one everybody knows.",
     cols: 1,
     rows: 4,
-    cellAspect: 1.35,
-    gap: 0.022,
-    padding: 0.055,
-    footer: 0.15,
+    cellAspect: 1.3333,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.1817,
   },
   {
     id: "strip-3",
@@ -44,10 +49,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Three poses. Quicker, and it fits a phone case.",
     cols: 1,
     rows: 3,
-    cellAspect: 1.3,
-    gap: 0.024,
-    padding: 0.06,
-    footer: 0.16,
+    cellAspect: 1.3333,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.1365,
   },
   {
     id: "strip-6",
@@ -55,10 +60,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Six poses. Room to get properly silly by the end.",
     cols: 1,
     rows: 6,
-    cellAspect: 1.45,
-    gap: 0.018,
-    padding: 0.05,
-    footer: 0.12,
+    cellAspect: 1.3333,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.2666,
   },
   {
     id: "grid-4",
@@ -66,10 +71,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Two by two. Reads well as a profile picture.",
     cols: 2,
     rows: 2,
-    cellAspect: 0.8,
-    gap: 0.03,
-    padding: 0.06,
-    footer: 0.14,
+    cellAspect: 0.676,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.09,
   },
   {
     id: "grid-6",
@@ -77,10 +82,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Two across, three down. A contact sheet of the night.",
     cols: 2,
     rows: 3,
-    cellAspect: 0.84,
-    gap: 0.028,
-    padding: 0.055,
-    footer: 0.13,
+    cellAspect: 1.032,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.09,
   },
   {
     id: "grid-9",
@@ -88,10 +93,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Three by three. Every face you pulled, all at once.",
     cols: 3,
     rows: 3,
-    cellAspect: 0.86,
-    gap: 0.022,
-    padding: 0.05,
-    footer: 0.11,
+    cellAspect: 1.078,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.06,
   },
   {
     id: "duo",
@@ -99,10 +104,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "Two frames side by side. Before and after.",
     cols: 2,
     rows: 1,
-    cellAspect: 0.78,
-    gap: 0.03,
-    padding: 0.06,
-    footer: 0.16,
+    cellAspect: 0.85,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.04,
   },
   {
     id: "single",
@@ -110,10 +115,10 @@ export const LAYOUTS: Layout[] = [
     blurb: "One picture, one fat white border, one line underneath.",
     cols: 1,
     rows: 1,
-    cellAspect: 1,
-    gap: 0,
-    padding: 0.07,
-    footer: 0.22,
+    cellAspect: 1.0,
+    gap: 0.0221,
+    padding: 0.062,
+    footer: 0.2143,
   },
 ];
 
