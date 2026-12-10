@@ -16,6 +16,7 @@ export function SampleStrip({
   caption,
   width = 420,
   seed = 0,
+  fitMax,
   className = "",
 }: {
   template: string;
@@ -24,6 +25,8 @@ export function SampleStrip({
   caption?: string;
   width?: number;
   seed?: number;
+  /** A Tailwind max-height class, when the strip must fit a row rather than fill it. */
+  fitMax?: string;
   className?: string;
 }) {
   const l = useMemo(() => layoutOrThrow(layout), [layout]);
@@ -45,6 +48,8 @@ export function SampleStrip({
       shots={shots}
       caption={caption}
       width={width}
+      fit={!!fitMax}
+      fitMax={fitMax}
       className={className}
       alt={`A photo strip on the ${t.name} design`}
     />

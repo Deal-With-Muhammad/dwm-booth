@@ -42,11 +42,11 @@ export default function TemplatesPage() {
                 <h2 className="display text-2xl">{CATEGORY_NAMES[category]}</h2>
                 <span className="label">{group.length} designs</span>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="mt-6 grid grid-cols-2 items-start gap-5 sm:grid-cols-3 lg:grid-cols-5">
                 {group.map((t, i) => (
                   <figure key={t.id}>
-                    <div className="border border-ink/15 shadow-hard-sm">
-                      <SampleStrip template={t.id} seed={i} width={260} />
+                    <div className="mx-auto w-fit border border-ink/15 shadow-hard-sm">
+                      <SampleStrip template={t.id} seed={i} width={260} fitMax="max-h-72" />
                     </div>
                     <figcaption className="mt-2 flex items-center gap-1.5">
                       {t.premium && <Star className="shrink-0 text-pink" size={10} />}
