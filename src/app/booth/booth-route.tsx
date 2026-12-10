@@ -20,7 +20,9 @@ export function BoothRoute() {
         </Link>
         <nav className="flex items-center gap-4">
           <Link href="/privacy" className="label hover:text-ink">
-            Where do the photos go?
+            {/* The question is the point, but it does not fit a phone. */}
+            <span className="hidden sm:inline">Where do the photos go?</span>
+            <span className="sm:hidden">Privacy</span>
           </Link>
           <AccountButton />
         </nav>

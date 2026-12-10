@@ -116,13 +116,25 @@ export function useBooth(layoutId: LayoutId, opts: { autoStartAt?: number; demo?
     const video = videoRef.current;
     if (!video || !stream) return;
     video.srcObject = stream;
-    const onReady = () => setReady(true);
-    video.addEventListener("loadedmetadata", onReady);
+
+    const onReady = () => {
+      // A frame with no size yet is a camera that has not warmed up.
+      if (video.videoWidth > 0 && video.videoHeight > 0) setReady(true);
+    };
+
+    // The stream can be running before this effect attaches a listener — a
+    // quick camera fires loadedmetadata first and the booth would then wait
+    // for an event that already happened. So check the state as well.
+    onReady();
+    const events = ["loadedmetadata", "loadeddata", "canplay", "playing", "resize"] as const;
+    for (const name of events) video.addEventListener(name, onReady);
+
     void video.play().catch(() => {
       /* some browsers need a tap; the Start button is that tap */
     });
+
     return () => {
-      video.removeEventListener("loadedmetadata", onReady);
+      for (const name of events) video.removeEventListener(name, onReady);
     };
   }, [stream]);
 
