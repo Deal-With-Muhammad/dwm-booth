@@ -3,6 +3,7 @@
  *
  *   /api/sessions...  -> the session's Durable Object (src/server/booth-do.ts)
  *   /api/ice          -> the servers two browsers use to find each other
+ *   /api/auth...      -> sign-in, so Booth Plus follows a person between devices
  *   everything else   -> the Next.js pages, built by OpenNext
  *
  * There is no endpoint that accepts a photograph, because nothing here ever
@@ -13,6 +14,9 @@
 // @ts-ignore
 import handler from "../.open-next/worker.js";
 import { BoothRoom, SESSION_PATH, json } from "@/server/booth-do";
+import { createAccounts, type Accounts } from "@/server/accounts";
+import { D1AccountStore, type D1 } from "@/server/d1-store";
+import { type EmailBinding, sendCodeAnyWay } from "./mail";
 import { CODE_ALPHABET, CODE_LENGTH } from "@/shared/constants";
 
 export { BoothRoom };
@@ -29,6 +33,51 @@ interface Env {
    *  when both their networks refuse a direct path. See README. */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
+
+  /** Accounts (D1). Shooting a strip never touches this. */
+  DB: D1;
+  /** Signs sign-in cookies and codes. Any long random string. */
+  SESSION_SECRET?: string;
+  /** Comma-separated emails that may grant Booth Plus by hand. */
+  ADMIN_EMAILS?: string;
+  /** Cloudflare Email Service: sends sign-in codes as SMTP_FROM. */
+  EMAIL?: EmailBinding;
+  /** Used when EMAIL is missing or refuses (its daily quota): a Gmail address and app password. */
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  SMTP_HOST?: string;
+  SMTP_FROM?: string;
+  /** Local `wrangler dev` only (.dev.vars): print sign-in codes to the log instead of emailing them. */
+  DEV_PRINT_CODES?: string;
+}
+
+/**
+ * Sign-in, assembled from whatever this deployment actually has. With no
+ * SESSION_SECRET there is no way to make a valid cookie, so sign-in simply
+ * reports that it is not switched on rather than half working.
+ */
+function accountsFor(env: Env, url: URL): Accounts {
+  const { SMTP_USER: user, SMTP_PASS: pass } = env;
+  return createAccounts({
+    store: new D1AccountStore(env.DB),
+    secret: env.SESSION_SECRET || crypto.randomUUID(),
+    adminEmails: (env.ADMIN_EMAILS ?? "").split(","),
+    sendCode: !env.SESSION_SECRET
+      ? null
+      : env.DEV_PRINT_CODES === "1"
+        ? async (email, code) => console.log(`Sign-in code for ${email}: ${code}`)
+        : env.EMAIL || (user && pass)
+          ? (email, code) =>
+              sendCodeAnyWay(
+                env.EMAIL,
+                user && pass ? { user, pass, host: env.SMTP_HOST, from: env.SMTP_FROM } : null,
+                env.SMTP_FROM || "me@dealwithmuhammad.com",
+                email,
+                code,
+              )
+          : null,
+    secure: url.protocol === "https:",
+  });
 }
 
 const STUN = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
@@ -87,6 +136,13 @@ async function iceServers(env: Env): Promise<unknown[]> {
 async function api(request: Request, env: Env, url: URL): Promise<Response | null> {
   const path = url.pathname;
 
+  if (path.startsWith("/api/auth/") || path.startsWith("/api/admin/")) {
+    if (request.method === "POST" && !(await allowed(request, env))) {
+      return json(429, { ok: false, error: "Too many requests. Slow down a little." });
+    }
+    return accountsFor(env, url).handle(request);
+  }
+
   if (path === "/api/ice") {
     if (!(await allowed(request, env))) return json(429, { ok: false, error: "Too many requests" });
     return json(200, { ok: true, iceServers: await iceServers(env) });
@@ -127,5 +183,10 @@ export default {
       if (res) return res;
     }
     return handler.fetch(request, env, ctx);
+  },
+
+  /** Once a day: throw away sign-in codes that have expired (see wrangler.jsonc "triggers"). */
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    await new D1AccountStore(env.DB).deleteExpiredCodes(Date.now());
   },
 };

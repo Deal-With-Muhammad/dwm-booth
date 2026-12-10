@@ -141,7 +141,7 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="display text-base">
-            {net.peerPresent ? `${net.peerName ?? "They"} are in` : "They left"}
+            {!net.peerPresent ? "They left" : net.peerName ? `${net.peerName} is in` : "They're in"}
           </p>
           <p className="mt-0.5 font-mono text-[11px] text-ink-soft">
             {net.connected

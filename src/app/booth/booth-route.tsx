@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Booth } from "@/components/booth";
 import { Wordmark } from "@/components/marks";
+import { AccountButton } from "@/components/sign-in";
 
 /** `?s=ABCD` means someone sent you a link to their booth. */
 export function BoothRoute() {
@@ -17,9 +18,12 @@ export function BoothRoute() {
         <Link href="/" className="text-xl">
           <Wordmark />
         </Link>
-        <Link href="/privacy" className="label hover:text-ink">
-          Where do the photos go?
-        </Link>
+        <nav className="flex items-center gap-4">
+          <Link href="/privacy" className="label hover:text-ink">
+            Where do the photos go?
+          </Link>
+          <AccountButton />
+        </nav>
       </header>
       <Booth joinCode={code ? code.toUpperCase() : undefined} demo={demo} />
     </>

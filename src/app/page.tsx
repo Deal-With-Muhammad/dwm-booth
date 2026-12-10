@@ -5,6 +5,7 @@ import { FILTERS } from "@/booth/filters";
 import { APP_NAME, SITE_URL } from "@/shared/constants";
 import { SampleStrip } from "@/components/samples";
 import { Star, Wordmark } from "@/components/marks";
+import { AccountButton } from "@/components/sign-in";
 
 const HOW = [
   { n: "01", h: "Press go", p: "Three, two, one, flash. Four times over, with just enough gap to change your face." },
@@ -44,6 +45,7 @@ export default function Home() {
         <nav className="flex items-center gap-4">
           <Link href="/templates" className="label hover:text-ink">Designs</Link>
           <Link href="/privacy" className="label hover:text-ink">Privacy</Link>
+          <AccountButton />
         </nav>
       </header>
 

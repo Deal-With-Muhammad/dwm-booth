@@ -117,7 +117,8 @@ export class BoothRoom {
       }
 
       const host = this.sockets().length === 0;
-      const name = (url.searchParams.get("name") ?? "").slice(0, 24) || (host ? "Them" : "You");
+      // Empty until there are accounts to take a name from.
+      const name = (url.searchParams.get("name") ?? "").slice(0, 24);
       const me: Attachment = { id: randomId(), host, name };
 
       const pair = new WebSocketPair();

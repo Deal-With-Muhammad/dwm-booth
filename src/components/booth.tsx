@@ -9,6 +9,7 @@ import { renderStrip, stripToBlob, type CellContent, type Shot } from "@/booth/r
 import { bytesToFrame, frameToBytes } from "@/booth/camera";
 import { useBooth } from "@/client/use-booth";
 import { link, useLink } from "@/client/link";
+import { account, hasPlus, useAccount } from "@/client/account";
 import { APP_NAME, SITE_URL } from "@/shared/constants";
 import { Stage } from "./stage";
 import { Strip } from "./strip";
@@ -16,8 +17,14 @@ import { CaptionField, FilterPicker, LayoutPicker, TemplatePicker } from "./pick
 import { Star } from "./marks";
 import { LinkPanel } from "./link-panel";
 
-/** Where the paid designs are remembered until there is an account to remember them. */
-const PLUS_KEY = "booth.plus";
+/**
+ * Where a look at the paid designs is remembered on this device.
+ *
+ * This is the stand-in until card payments exist. The real answer lives on the
+ * account (`user.plus`), which is why signing in is offered first: a flag in
+ * one browser cannot follow anyone to their phone.
+ */
+const PLUS_KEY = "booth.plus.preview";
 const PRICE = "$4";
 
 export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean }) {
@@ -26,7 +33,7 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
   const [filterId, setFilterId] = useState("film");
   const [caption, setCaption] = useState("");
   const [mirrorPrint, setMirrorPrint] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [previewUnlock, setPreviewUnlock] = useState(false);
   const [showPay, setShowPay] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Changing this tells the booth to start, when the other side said so. */
@@ -44,8 +51,12 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
   const linked = net.status === "live" || net.status === "waiting";
   const canDrive = !linked || net.isHost;
 
+  const me = useAccount();
+  // Paid for, or looking at what paying would give you.
+  const unlocked = hasPlus(me) || previewUnlock;
+
   useEffect(() => {
-    setUnlocked(typeof localStorage !== "undefined" && localStorage.getItem(PLUS_KEY) === "1");
+    setPreviewUnlock(typeof localStorage !== "undefined" && localStorage.getItem(PLUS_KEY) === "1");
   }, []);
 
   // Picking a design suggests the look it was drawn against, once.
@@ -339,51 +350,71 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
         </section>
       </div>
 
-      <PayWall open={showPay} onClose={() => setShowPay(false)} onUnlocked={() => setUnlocked(true)} />
+      <PayWall open={showPay} onClose={() => setShowPay(false)} onUnlocked={() => setPreviewUnlock(true)} />
     </div>
   );
 }
 
 function PayWall({ open, onClose, onUnlocked }: { open: boolean; onClose: () => void; onUnlocked: () => void }) {
+  const me = useAccount();
+  const signedIn = me.user !== null && me.user !== false;
+
   return (
     <Modal.Backdrop isOpen={open} onOpenChange={(v) => !v && onClose()} variant="blur">
       <Modal.Container placement="center" size="sm">
-        <Modal.Dialog aria-label="Booth Plus">
+        <Modal.Dialog aria-label="Booth Plus" className="card-print">
           <Modal.CloseTrigger />
           <Modal.Header>
-          <Modal.Heading className="display flex items-center gap-2 text-xl">
-            <Star className="text-pink" size={18} />
-            Booth Plus
-          </Modal.Heading>
-        </Modal.Header>
-        <Modal.Body>
-          <p className="display text-4xl">{PRICE}</p>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink-soft">Paid once. Not a subscription.</p>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />All 50 designs, including the paid ones</li>
-            <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Every filter</li>
-            <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Downloads without the watermark</li>
-            <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Full-size files, good enough to print</li>
-          </ul>
-          <p className="mt-4 border-2 border-ink/15 bg-paper p-3 font-mono text-[11px] text-ink-soft">
-            Card payments are not switched on yet. The button below unlocks the designs on this
-            device so you can see what you would be buying.
-          </p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="ghost" onPress={onClose}>Not now</Button>
-          <Button
-            className="btn-print bg-ink text-paper hover:bg-pink"
-            onPress={() => {
-              localStorage.setItem(PLUS_KEY, "1");
-              onUnlocked();
-              onClose();
-              toast.success("Unlocked on this device");
-            }}
-          >
-            Unlock on this device
-          </Button>
-        </Modal.Footer>
+            <Modal.Heading className="display flex items-center gap-2 text-xl">
+              <Star className="text-pink" size={18} />
+              Booth Plus
+            </Modal.Heading>
+          </Modal.Header>
+          <Modal.Body>
+            <p className="display text-4xl">{PRICE}</p>
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+              Paid once. Not a subscription.
+            </p>
+            <ul className="mt-4 space-y-1.5 text-sm">
+              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />All 50 designs, including the 12 paid ones</li>
+              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Every filter</li>
+              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Downloads without the watermark</li>
+              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Full-size files, good enough to print</li>
+            </ul>
+
+            <p className="mt-4 border-2 border-ink/15 bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink-soft">
+              Card payments are not switched on yet.
+              {signedIn
+                ? " When they are, your account is what unlocks — on every device you sign in to."
+                : " Sign in first and the unlock will follow you to your phone; otherwise it stays in this browser."}
+            </p>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="ghost" onPress={onClose}>Not now</Button>
+            {!signedIn && (
+              <Button
+                variant="secondary"
+                className="btn-print bg-sheet text-ink"
+                onPress={() => {
+                  onClose();
+                  account.open();
+                }}
+              >
+                Sign in
+              </Button>
+            )}
+            <Button
+              className="btn-print bg-ink text-paper hover:bg-pink"
+              onPress={() => {
+                localStorage.setItem(PLUS_KEY, "1");
+                onUnlocked();
+                onClose();
+                toast.success("Unlocked on this device, so you can see what you would be buying");
+              }}
+            >
+              Have a look
+            </Button>
+          </Modal.Footer>
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>

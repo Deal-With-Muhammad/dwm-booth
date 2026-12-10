@@ -62,7 +62,7 @@ export function Stage({
             ref={remoteRef}
             playsInline
             autoPlay
-            aria-label={`${partnerName ?? "Their"} camera`}
+            aria-label={partnerName ? `${partnerName}'s camera` : "Their camera"}
             className="block aspect-[4/3] w-full scale-x-[-1] object-cover"
             style={{ filter: css }}
           />
