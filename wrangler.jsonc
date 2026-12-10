@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Booth on Cloudflare Workers.
+  // Pages are built by OpenNext; every shared session is a Durable Object (src/server/booth-do.ts).
+  //
+  // The Durable Object only introduces two browsers to each other. Photos never
+  // reach it: they go straight from one browser to the other over WebRTC, and
+  // nothing about them is written down anywhere. See README "Is it private?".
+  //
+  // Deploy with `npm run cf:deploy`.
+  "name": "booth",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "booth.dealwithmuhammad.com", "custom_domain": true }],
+  // One object per room code. It holds who is connected and passes their
+  // connection offers along. It stores no photos and no personal details.
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "BoothRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BoothRoom"] }],
+  // 60 room creates / joins per minute for one address.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "5137", "simple": { "limit": 60, "period": 60 } }]
+  // Optional secrets (set with `npx wrangler secret put NAME`):
+  //   TURN_KEY_ID, TURN_KEY_API_TOKEN   Cloudflare Realtime TURN, so two people
+  //                                     can still connect on strict mobile networks.
+}

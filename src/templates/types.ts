@@ -1,0 +1,91 @@
+import type { LayoutId } from "@/booth/layouts";
+
+/**
+ * A template is the paper your photos are printed on: its colour, the shape
+ * of the windows cut into it, and everything printed around them.
+ *
+ * It is pure data. One renderer (src/booth/render.ts) understands all of it,
+ * so a new design is a new object in templates.ts, never new drawing code.
+ */
+
+export type TemplateCategory = "classic" | "love" | "retro" | "party" | "quiet" | "bold" | "seasonal";
+
+export const CATEGORY_NAMES: Record<TemplateCategory, string> = {
+  classic: "Classic booth",
+  love: "For two",
+  retro: "Retro",
+  party: "Party",
+  quiet: "Quiet",
+  bold: "Bold",
+  seasonal: "Seasonal",
+};
+
+/** Where something sits, in fractions of the frame: 0,0 is the top left corner. */
+export interface Anchor {
+  x: number;
+  y: number;
+  align?: "left" | "center" | "right";
+}
+
+export type FontRole = "display" | "mono" | "sans" | "serif" | "script";
+
+/** A flat colour, or a gradient down the page. */
+export type Paint = string | { from: string; to: string; angle?: number };
+
+export type Mark =
+  /** A line of printed words. {date} and {code} are filled in when it prints. */
+  | { kind: "text"; text: string; at: Anchor; font?: FontRole; size: number; color?: string; tracking?: number; rotate?: number; opacity?: number }
+  /** A five-pointed star, the booth's own signature. */
+  | { kind: "star"; at: Anchor; size: number; color?: string; rotate?: number; filled?: boolean }
+  | { kind: "heart"; at: Anchor; size: number; color?: string; rotate?: number; filled?: boolean }
+  /** A four-point sparkle. */
+  | { kind: "sparkle"; at: Anchor; size: number; color?: string }
+  /** Film perforations down one or both edges. */
+  | { kind: "sprockets"; side: "left" | "right" | "both"; color?: string; opacity?: number }
+  /** A solid band across the page. */
+  | { kind: "band"; at: Anchor; height: number; color?: string; opacity?: number }
+  /** A hairline rule across the page. */
+  | { kind: "rule"; at: Anchor; width?: number; thickness?: number; color?: string }
+  /** Evenly spaced dots, like a halftone edge. */
+  | { kind: "dots"; at: Anchor; width: number; size?: number; color?: string; count?: number }
+  /** A fake barcode, for the receipt look. */
+  | { kind: "barcode"; at: Anchor; width: number; height: number; color?: string }
+  /** A torn piece of washi tape, rotated. */
+  | { kind: "tape"; at: Anchor; width: number; height: number; color?: string; rotate?: number }
+  /** A ring, drawn as an outline. */
+  | { kind: "ring"; at: Anchor; size: number; color?: string; thickness?: number };
+
+export interface Template {
+  id: string;
+  name: string;
+  category: TemplateCategory;
+  /** Paid designs. They still render, but the download is watermarked until unlocked. */
+  premium: boolean;
+  /** Layouts this design was drawn for. Everything adapts, this is just the shortlist. */
+  fits: LayoutId[] | "any";
+  paper: Paint;
+  /** Default colour for marks that do not name their own. */
+  ink: string;
+  accent: string;
+  cell: {
+    /** Corner rounding, as a fraction of the cell's width. */
+    radius: number;
+    shape: "rect" | "arch" | "circle";
+    border?: { color: string; width: number };
+    /** A gap between the window and the photo, in fractions of the cell width. */
+    inset?: number;
+    /** Paper shows through here when a photo is missing. */
+    empty?: string;
+  };
+  /** The line under the last photo. Null for designs that print nothing there. */
+  caption: {
+    text: string;
+    font?: FontRole;
+    size?: number;
+    color?: string;
+    tracking?: number;
+  } | null;
+  marks: Mark[];
+  /** The filter this design was drawn against. Picking the design suggests it. */
+  suggestedFilter?: string;
+}
