@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { renderStrip, type CellContent, type RenderOptions } from "@/booth/render";
+import { onPaperLoad } from "@/booth/paper";
 import type { Layout } from "@/booth/layouts";
 import type { Filter } from "@/booth/filters";
 import type { Template } from "@/templates/types";
@@ -70,8 +71,11 @@ export function Strip({
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(draw);
     }
+    // The card stock arrives over the network; redraw once it lands.
+    const offPaper = onPaperLoad(draw);
     return () => {
       cancelled = true;
+      offPaper();
     };
   }, [layout, template, filter, shots, width, mirror, caption, code, watermark]);
 

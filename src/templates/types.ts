@@ -1,4 +1,5 @@
 import type { LayoutId } from "@/booth/layouts";
+import type { PaperId } from "@/booth/paper";
 
 /**
  * A template is the paper your photos are printed on: its colour, the shape
@@ -64,6 +65,13 @@ export interface Template {
   /** Layouts this design was drawn for. Everything adapts, this is just the shortlist. */
   fits: LayoutId[] | "any";
   paper: Paint;
+  /**
+   * A scan of real card stock, drawn over the base colour. Without one the
+   * design is a flat fill, which is what makes code-drawn frames look cheap.
+   */
+  stock?: PaperId;
+  /** How strongly the stock shows through. Defaults to a believable 0.5. */
+  stockStrength?: number;
   /** Default colour for marks that do not name their own. */
   ink: string;
   accent: string;

@@ -1,9 +1,17 @@
 "use client";
 
+import { useEffect } from "react";
 import { Toast } from "@heroui/react";
 import { SignInSheet } from "@/components/sign-in";
+import { preloadPapers } from "@/booth/paper";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  // The card stock is shared by every strip on the page; fetch it once up front
+  // so a gallery of fifty designs does not change texture one tile at a time.
+  useEffect(() => {
+    void preloadPapers();
+  }, []);
+
   return (
     <>
       {children}

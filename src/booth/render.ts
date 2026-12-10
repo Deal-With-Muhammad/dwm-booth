@@ -10,6 +10,7 @@
 import { geometryFor, type Geometry, type Layout } from "./layouts";
 import type { Filter } from "./filters";
 import type { Anchor, FontRole, Mark, Paint, Template } from "@/templates/types";
+import { paper as paperStock } from "./paper";
 
 /** Anything we can draw a photo from. */
 export type Shot = CanvasImageSource & { width: number; height: number };
@@ -307,9 +308,27 @@ export function renderStrip(canvas: HTMLCanvasElement, opts: RenderOptions): Geo
   if (!ctx) throw new Error("This browser cannot draw the strip.");
   const filtersWork = canFilter(ctx);
 
-  // 1. the paper
+  // 1. the paper: a base colour, then the card stock it is printed on
   ctx.fillStyle = paint(ctx, tpl.paper, g.width, g.height);
   ctx.fillRect(0, 0, g.width, g.height);
+
+  const stock = paperStock(tpl.stock);
+  if (stock && stock.width) {
+    ctx.save();
+    // Cover the whole sheet. The grain ends up a little larger than life, which
+    // is what you want: at strip size it reads as card rather than as noise.
+    const scale = Math.max(g.width / stock.width, g.height / stock.height);
+    const w = stock.width * scale;
+    const h = stock.height * scale;
+    ctx.globalAlpha = tpl.stockStrength ?? 0.5;
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(stock, (g.width - w) / 2, (g.height - h) / 2, w, h);
+    // Multiply alone only ever darkens; a soft-light pass puts the highlights back.
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.globalAlpha = (tpl.stockStrength ?? 0.5) * 0.7;
+    ctx.drawImage(stock, (g.width - w) / 2, (g.height - h) / 2, w, h);
+    ctx.restore();
+  }
 
   // 2. anything meant to sit behind the photos
   for (const mark of tpl.marks) {
