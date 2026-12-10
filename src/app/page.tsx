@@ -44,11 +44,12 @@ export default function Home() {
     <>
       <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
         <Wordmark />
-        <nav className="flex items-center gap-6">
-          <Link href="/templates" className="nav-link">Designs</Link>
-          <Link href="/privacy" className="nav-link">Privacy</Link>
-          <Link href="/booth" className="nav-link">Open the booth</Link>
-          <AccountButton />
+        <nav className="flex shrink-0 items-center gap-5">
+          {/* A phone has room for one destination, and it is the booth. */}
+          <Link href="/templates" className="nav-link hidden sm:inline">Designs</Link>
+          <Link href="/privacy" className="nav-link hidden sm:inline">Privacy</Link>
+          <Link href="/booth" className="nav-link whitespace-nowrap">Open the booth</Link>
+          <span className="hidden sm:inline"><AccountButton /></span>
         </nav>
       </header>
 

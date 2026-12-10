@@ -113,11 +113,14 @@ export function HeroPanel() {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
-        <Link href="/booth" className="btn flex-1 text-center">
+      <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+        <Link href="/booth" className="btn whitespace-nowrap text-center sm:flex-1">
           Take 4 shots
         </Link>
-        <Link href="/booth" className="text-[15px] text-ink-2 transition hover:text-ink">
+        <Link
+          href="/booth"
+          className="whitespace-nowrap text-center text-[15px] text-ink-2 transition hover:text-ink"
+        >
           Shoot with someone else
         </Link>
       </div>
