@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Booth } from "@/components/booth";
-import { Wordmark } from "@/components/marks";
+import { Wordmark } from "@/components/wordmark";
 import { AccountButton } from "@/components/sign-in";
 
 /** `?s=ABCD` means someone sent you a link to their booth. */
@@ -14,16 +14,12 @@ export function BoothRoute() {
   const demo = params.get("demo") === "1";
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
-        <Link href="/" className="text-xl">
+      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
+        <Link href="/">
           <Wordmark />
         </Link>
         <nav className="flex items-center gap-4">
-          <Link href="/privacy" className="label hover:text-ink">
-            {/* The question is the point, but it does not fit a phone. */}
-            <span className="hidden sm:inline">Where do the photos go?</span>
-            <span className="sm:hidden">Privacy</span>
-          </Link>
+          <Link href="/privacy" className="nav-link">Privacy</Link>
           <AccountButton />
         </nav>
       </header>

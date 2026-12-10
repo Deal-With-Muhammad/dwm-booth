@@ -49,12 +49,14 @@ export interface RenderOptions {
   watermark?: string;
 }
 
+// The canvas can only draw a face the document has loaded; these match the
+// families imported in src/app/layout.tsx.
 const FONT_STACKS: Record<FontRole, string> = {
-  display: `"Archivo Black", "Arial Black", Impact, sans-serif`,
-  mono: `"Courier Prime", ui-monospace, "Courier New", monospace`,
-  sans: `Archivo, Inter, system-ui, sans-serif`,
-  serif: `"Instrument Serif", Georgia, "Times New Roman", serif`,
-  script: `"Caveat", "Segoe Script", cursive`,
+  display: `Gloock, "Times New Roman", Georgia, serif`,
+  mono: `"DM Mono", ui-monospace, "Courier New", monospace`,
+  sans: `Figtree, Inter, system-ui, sans-serif`,
+  serif: `Newsreader, Georgia, "Times New Roman", serif`,
+  script: `Newsreader, Georgia, serif`,
 };
 
 /** Browsers that cannot filter on a canvas still get the picture, just plain. */

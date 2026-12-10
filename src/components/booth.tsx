@@ -14,7 +14,6 @@ import { APP_NAME, SITE_URL } from "@/shared/constants";
 import { Stage } from "./stage";
 import { Strip } from "./strip";
 import { CaptionField, FilterPicker, LayoutPicker, TemplatePicker } from "./pickers";
-import { Star } from "./marks";
 import { LinkPanel } from "./link-panel";
 
 /**
@@ -211,10 +210,10 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
         {/* ---- the camera ---- */}
         <div className="space-y-4">
           {booth.error ? (
-            <div className="card-print p-5">
-              <p className="display text-lg">Camera trouble</p>
-              <p className="mt-2 text-sm text-ink-soft">{booth.error}</p>
-              <Button size="sm" className="btn-print mt-4 bg-ink text-paper hover:bg-pink" onPress={booth.retryCamera}>
+            <div className="panel p-5">
+              <p className="h-section">Camera trouble</p>
+              <p className="mt-2 text-[15px] text-ink-2">{booth.error}</p>
+              <Button size="sm" className="btn mt-4" onPress={booth.retryCamera}>
                 Try again
               </Button>
             </div>
@@ -233,13 +232,13 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
 
           <div className="flex flex-wrap items-center gap-2">
             {booth.phase === "done" || anyShots ? (
-              <Button variant="secondary" className="btn-print bg-sheet text-ink" onPress={startOver} isDisabled={busy}>
+              <Button variant="secondary" className="btn-quiet" onPress={startOver} isDisabled={busy}>
                 Start over
               </Button>
             ) : null}
 
             <Button
-              className="btn-print bg-ink text-paper hover:bg-pink"
+              className="btn"
               onPress={shoot}
               isDisabled={!booth.ready || booth.phase === "counting" || booth.phase === "flash" || !canDrive}
             >
@@ -251,7 +250,7 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
                 aria-label="Which camera"
                 value={booth.deviceId ?? ""}
                 onChange={(e) => booth.chooseCamera(e.target.value)}
-                className="border-2 border-ink/20 bg-sheet px-2 py-1.5 font-mono text-[11px]"
+                className="rounded-[2px] border border-[var(--hairline)] bg-cabin px-2 py-1.5 text-[13px] text-ink-2"
               >
                 <option value="">Default camera</option>
                 {booth.cameras.map((c) => (
@@ -268,7 +267,7 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
 
         {/* ---- the strip ---- */}
         <div className="lg:sticky lg:top-6">
-          <div className="card-print p-3">
+          <div className="panel flex items-center justify-center p-4">
             <Strip
               layout={layout}
               template={template}
@@ -284,20 +283,20 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button className="btn-print bg-ink text-paper hover:bg-pink" onPress={share} isDisabled={!anyShots || busy}>
+            <Button className="btn" onPress={share} isDisabled={!anyShots || busy}>
               Share
             </Button>
-            <Button variant="secondary" className="btn-print bg-sheet text-ink" onPress={download} isDisabled={!anyShots || busy}>
+            <Button variant="secondary" className="btn-quiet" onPress={download} isDisabled={!anyShots || busy}>
               Download
             </Button>
             {locked && (
-              <Button variant="ghost" className="text-pink" onPress={() => setShowPay(true)}>
+              <Button variant="ghost" className="text-y" onPress={() => setShowPay(true)}>
                 Unlock for {PRICE}
               </Button>
             )}
           </div>
           {locked && (
-            <p className="mt-2 font-mono text-[11px] text-ink-soft">
+            <p className="mt-2 meta text-ink-2">
               This design is a paid one, so the download carries a watermark until it is unlocked.
             </p>
           )}
@@ -307,12 +306,12 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
       {/* ---- the design controls ---- */}
       <div className="mt-10 space-y-8">
         <section>
-          <h2 className="label mb-2">How many poses</h2>
+          <h2 className="h-section mb-3">Poses</h2>
           <LayoutPicker value={layoutId} onChange={setLayoutId} disabled={!canDrive} />
         </section>
 
         <section>
-          <h2 className="label mb-2">The look</h2>
+          <h2 className="h-section mb-3">Filter</h2>
           <FilterPicker
             value={filterId}
             onChange={(id) => {
@@ -326,8 +325,8 @@ export function Booth({ joinCode, demo }: { joinCode?: string; demo?: boolean })
 
         <section>
           <div className="mb-2 flex items-end justify-between gap-4">
-            <h2 className="label">The paper</h2>
-            <span className="font-mono text-[10px] text-ink-faint">50 designs</span>
+            <h2 className="h-section">Design</h2>
+            <span className="meta">50</span>
           </div>
           <TemplatePicker
             value={templateId}
@@ -362,27 +361,22 @@ function PayWall({ open, onClose, onUnlocked }: { open: boolean; onClose: () => 
   return (
     <Modal.Backdrop isOpen={open} onOpenChange={(v) => !v && onClose()} variant="blur">
       <Modal.Container placement="center" size="sm">
-        <Modal.Dialog aria-label="Booth Plus" className="card-print">
+        <Modal.Dialog aria-label="Booth Plus" className="panel">
           <Modal.CloseTrigger />
           <Modal.Header>
-            <Modal.Heading className="display flex items-center gap-2 text-xl">
-              <Star className="text-pink" size={18} />
-              Booth Plus
-            </Modal.Heading>
+            <Modal.Heading className="h-section">Booth Plus</Modal.Heading>
           </Modal.Header>
           <Modal.Body>
-            <p className="display text-4xl">{PRICE}</p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-              Paid once. Not a subscription.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-sm">
-              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />All 50 designs, including the 12 paid ones</li>
-              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Every filter</li>
-              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Downloads without the watermark</li>
-              <li className="flex gap-2"><Star size={12} className="mt-1 shrink-0 text-pink" />Full-size files, good enough to print</li>
+            <p className="display text-[44px]">{PRICE}</p>
+            <p className="mt-1 text-[13px] text-ink-2">Paid once. Not a subscription.</p>
+            <ul className="mt-5 space-y-2 text-[15px] text-ink-2">
+              <li>All 50 designs, including the 12 paid ones</li>
+              <li>Every filter</li>
+              <li>Downloads without the watermark</li>
+              <li>Full-size files, good enough to print</li>
             </ul>
 
-            <p className="mt-4 border-2 border-ink/15 bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink-soft">
+            <p className="meta mt-5 rounded-[2px] border border-[var(--hairline)] p-3 leading-relaxed">
               Card payments are not switched on yet.
               {signedIn
                 ? " When they are, your account is what unlocks — on every device you sign in to."
@@ -394,7 +388,7 @@ function PayWall({ open, onClose, onUnlocked }: { open: boolean; onClose: () => 
             {!signedIn && (
               <Button
                 variant="secondary"
-                className="btn-print bg-sheet text-ink"
+                className="btn-quiet"
                 onPress={() => {
                   onClose();
                   account.open();
@@ -404,7 +398,7 @@ function PayWall({ open, onClose, onUnlocked }: { open: boolean; onClose: () => 
               </Button>
             )}
             <Button
-              className="btn-print bg-ink text-paper hover:bg-pink"
+              className="btn"
               onPress={() => {
                 localStorage.setItem(PLUS_KEY, "1");
                 onUnlocked();

@@ -2,89 +2,94 @@
 @import "@heroui/styles";
 
 /* =============================================================================
-   BOOTH design system
-   A printed zine: warm cream paper, dense black ink, one hot pink, and the
-   hard offset shadow of something physically stuck to the page.
-   One theme on purpose. The look is paper, and paper is not dark.
+   BOOTH — the inside of the booth, with the curtain drawn.
+
+   The chrome is a dark cabin. The only light things on any screen are the
+   printed strips and the live camera feed, because those are the product.
+
+   Three rules this file exists to enforce:
+     - no gradients, no shadows, no blur in the chrome; depth is one hairline
+     - no colour in a heading, a link or a button; colour carries state only
+     - no uppercase outside a strip render, where a real document would be set that way
    ========================================================================== */
 
 :root,
 .light,
 .dark {
-  --paper: #f1ede2;
-  --paper-deep: #e7e2d4;
-  --sheet: #fbf9f3;
-  --ink: #121110;
-  --ink-soft: #6c675e;
-  --ink-faint: #a9a399;
-  --pink: #ff2e63;
-  --pink-deep: #d81b4c;
-  --pink-wash: #ffd9e3;
-  --blue: #2f4ddb;
-  --mint: #0f9b76;
-  --sun: #ffbf1f;
-  --strip: #121110;
+  /* ---- the cabin: blue-black, never pure black ---- */
+  --cabin: #0b0d10;
+  --panel: #14171b;
+  --raised: #1b1f24;
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-2: rgba(255, 255, 255, 0.055);
 
-  --edge: var(--ink);
-  --shadow-hard: 4px 4px 0 0 var(--ink);
-  --shadow-hard-sm: 2px 2px 0 0 var(--ink);
-  --shadow-pink: 4px 4px 0 0 var(--pink);
+  /* ---- ink ---- */
+  --ink: #f2f1ee;
+  --ink-2: #a7acb2;
+  --ink-3: #7a8089;
+  /* One use only: the capture flash. */
+  --flash: #ffffff;
 
-  /* HeroUI tokens mapped onto the paper palette */
-  --background: var(--paper);
+  /* ---- print: only ever inside a rendered strip ---- */
+  --stock: #fbfaf7;
+  --stock-ink: #121212;
+
+  /* ---- ribbon: bound to state, never to taste ----
+     --m  the booth is live (record dot, countdown, person A)
+     --c  a second person is connected (person B, linked badge)
+     --y  paid, and nothing else */
+  --m: #e12a7f;
+  --c: #2fb8ce;
+  --y: #f5c518;
+
+  /* ---- HeroUI, mapped onto the cabin ---- */
+  --background: var(--cabin);
   --foreground: var(--ink);
-  --surface: var(--sheet);
+  --surface: var(--panel);
   --surface-foreground: var(--ink);
-  --overlay: var(--sheet);
+  --overlay: var(--panel);
   --overlay-foreground: var(--ink);
-  --muted: var(--ink-soft);
-  --accent: var(--pink);
-  --accent-foreground: #ffffff;
-  --success: var(--mint);
-  --success-foreground: #ffffff;
-  --danger: var(--pink-deep);
+  --muted: var(--ink-2);
+  --accent: var(--ink);
+  --accent-foreground: var(--cabin);
+  --success: #2fb8ce;
+  --success-foreground: var(--cabin);
+  --danger: #e12a7f;
   --danger-foreground: #ffffff;
-  --warning: var(--sun);
-  --warning-foreground: var(--ink);
-  --default: var(--paper-deep);
+  --warning: var(--y);
+  --warning-foreground: var(--cabin);
+  --default: var(--raised);
   --default-foreground: var(--ink);
-  --field-background: var(--sheet);
+  --field-background: var(--cabin);
   --field-foreground: var(--ink);
-  --field-placeholder: var(--ink-faint);
-  --field-border: color-mix(in oklab, var(--ink) 28%, transparent);
-  --border: color-mix(in oklab, var(--ink) 16%, transparent);
-  --separator: color-mix(in oklab, var(--ink) 12%, transparent);
-  --focus: var(--pink);
-  --segment: var(--sheet);
+  --field-placeholder: var(--ink-3);
+  --field-border: var(--hairline);
+  --border: var(--hairline);
+  --separator: var(--hairline-2);
+  --focus: var(--ink);
+  --segment: var(--raised);
   --segment-foreground: var(--ink);
-  --radius: 0.25rem;
+  --radius: 2px;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-deep: var(--paper-deep);
-  --color-sheet: var(--sheet);
+  --color-cabin: var(--cabin);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-  --color-pink: var(--pink);
-  --color-pink-deep: var(--pink-deep);
-  --color-pink-wash: var(--pink-wash);
-  --color-blue: var(--blue);
-  --color-mint: var(--mint);
-  --color-sun: var(--sun);
-  --color-strip: var(--strip);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-stock: var(--stock);
+  --color-m: var(--m);
+  --color-c: var(--c);
+  --color-y: var(--y);
 
-  --font-display: var(--font-display-face), "Arial Black", system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Times New Roman", serif;
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
-
-  --shadow-hard: var(--shadow-hard);
-  --shadow-hard-sm: var(--shadow-hard-sm);
-  --shadow-pink: var(--shadow-pink);
 }
 
-/* ---------- the page itself ---------- */
+/* ---------- the page ---------- */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -92,89 +97,130 @@ html {
 }
 
 body {
-  background-color: var(--paper);
-  /* A faint tooth to the paper, so flat colour never reads as a screen. */
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(255, 46, 99, 0.05), transparent 42%),
-    radial-gradient(circle at 84% 78%, rgba(47, 77, 219, 0.045), transparent 46%);
+  background-color: var(--cabin);
+  color: var(--ink);
   min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.26'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-/* ---------- type ---------- */
+/* ---------- type ----------
+   Bimodal on purpose: the text ramp stops at 20px and the next size is 44px.
+   A smooth 1.25 ladder makes a headline look like enlarged body copy. */
 
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.88;
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
 }
 
-.label {
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+/* The only heading size in the text ramp. */
+.h-section {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.008em;
+}
+
+/* Metadata only. It always carries a real value — a count, a code, a date —
+   never a decorative word sitting above a heading. */
+.meta {
   font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.6875rem;
-  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink-3);
 }
 
-/* ---------- buttons ---------- */
-
-/* Square corners, a hard shadow and a press that actually moves. */
-.btn-print {
-  border-radius: 2px;
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-hard-sm);
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  transition: transform 90ms ease, box-shadow 90ms ease, background-color 140ms ease;
+/* A link is never coloured. */
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent);
+  text-underline-offset: 3px;
 }
 
-.btn-print:not(:disabled):active,
-.btn-print[data-pressed]:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
+.link:hover {
+  text-decoration-color: var(--ink);
 }
 
-.btn-print:disabled,
-.btn-print[data-disabled] {
-  box-shadow: none;
-  opacity: 0.45;
+/* Plain navigation text, which is all the nav is. */
+.nav-link {
+  font-size: 15px;
+  color: var(--ink-2);
+  transition: color 120ms ease;
 }
 
-/* ---------- printed pieces ---------- */
+.nav-link:hover {
+  color: var(--ink);
+}
 
-.card-print {
-  background: var(--sheet);
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-hard);
+/* ---------- surfaces ---------- */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
 }
 
 .rule {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--hairline-2);
 }
 
-/* A strip of perforation, like the edge of a ticket. */
-.perforated {
-  --dot: color-mix(in oklab, var(--ink) 22%, transparent);
-  background-image: radial-gradient(circle, var(--dot) 1.4px, transparent 1.6px);
-  background-size: 10px 10px;
-  background-position: center;
+/* The one button on the site: a lit shutter against the cabin. */
+.btn {
+  background: var(--ink);
+  color: var(--cabin);
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 2px;
+  border: 0;
+  padding: 0.7rem 1.1rem;
+  transition: transform 100ms ease, opacity 120ms ease;
 }
 
-/* ---------- the flash on capture ---------- */
+.btn:not(:disabled):active,
+.btn[data-pressed]:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[data-disabled] {
+  opacity: 0.35;
+}
+
+/* The quieter one, for anything that is not the shutter. */
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 2px;
+  border: 1px solid var(--hairline);
+  padding: 0.7rem 1.1rem;
+  transition: transform 100ms ease, border-color 120ms ease;
+}
+
+.btn-quiet:hover {
+  border-color: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+.btn-quiet:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* ---------- the booth ---------- */
 
 @keyframes booth-flash {
   0% { opacity: 0; }
@@ -186,34 +232,29 @@ body::before {
   animation: booth-flash 220ms ease-out forwards;
 }
 
-/* ---------- the countdown number ---------- */
-
 @keyframes booth-tick {
-  0% { transform: scale(1.5); opacity: 0; }
+  0% { transform: scale(1.35); opacity: 0; }
   22% { transform: scale(1); opacity: 1; }
   78% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0.82); opacity: 0; }
+  100% { transform: scale(0.9); opacity: 0; }
 }
 
 .tick {
   animation: booth-tick 1s ease-out forwards;
 }
 
-/* ---------- a shot dropping onto the strip ---------- */
-
-@keyframes booth-drop {
-  0% { transform: translateY(-14px) scale(1.04); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+/* The armed shutter. The only thing on the site that pulses. */
+@keyframes booth-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
-.drop {
-  animation: booth-drop 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.live-dot {
+  animation: booth-live 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flash, .tick, .drop { animation-duration: 1ms; }
+  .flash, .tick { animation-duration: 1ms; }
+  .live-dot { animation: none; }
   html { scroll-behavior: auto; }
 }
-
-/* Keep real content above the paper grain. */
-main, header, footer { position: relative; z-index: 1; }

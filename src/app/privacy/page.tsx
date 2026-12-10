@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_NAME } from "@/shared/constants";
-import { Star, Wordmark } from "@/components/marks";
+import { Wordmark } from "@/components/wordmark";
 
 export const metadata: Metadata = {
   title: "Where your photos go",
@@ -13,24 +13,23 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
-        <Link href="/" className="text-xl"><Wordmark /></Link>
-        <Link href="/booth" className="label hover:text-ink">Open the booth →</Link>
+      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
+        <Link href="/"><Wordmark /></Link>
+        <Link href="/booth" className="nav-link">Open the booth</Link>
       </header>
 
       <main className="mx-auto w-full max-w-2xl px-4 pb-20 pt-10 sm:px-6">
-        <p className="label flex items-center gap-2"><Star className="text-pink" size={12} />The honest version</p>
-        <h1 className="display mt-4 text-5xl leading-[0.9]">Where do the photos go?</h1>
-        <p className="display mt-6 text-3xl text-pink">Nowhere.</p>
+        <h1 className="display text-[clamp(2.5rem,5vw,4rem)]">Where do the photos go?</h1>
+        <p className="mt-6 text-[20px] font-semibold">Nowhere. Here is exactly what happens.</p>
 
-        <div className="mt-8 space-y-6 text-[16px] leading-relaxed text-ink-soft">
+        <div className="mt-8 space-y-6 text-[16px] leading-relaxed text-ink-2">
           <p>
             That is a strong claim, so here is exactly what happens, including the one case where it needs
             a footnote.
           </p>
 
           <div>
-            <h2 className="display text-xl text-ink">On your own</h2>
+            <h2 className="h-section text-ink">On your own</h2>
             <p className="mt-2">
               Your browser asks for the camera, draws the strip on a canvas, and hands you the file. Nothing
               is sent. You could pull out the network cable after the page loads and the whole booth would
@@ -39,7 +38,7 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="display text-xl text-ink">Linked with someone else</h2>
+            <h2 className="h-section text-ink">Linked with someone else</h2>
             <p className="mt-2">
               This is the part worth explaining. When you open a booth and send a link, our server does one
               job: it tells each browser how to reach the other. That exchange is a few hundred bytes of
@@ -53,7 +52,7 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="display text-xl text-ink">The footnote</h2>
+            <h2 className="h-section text-ink">The footnote</h2>
             <p className="mt-2">
               Roughly one pair in ten cannot reach each other directly, usually because of how a mobile
               network or an office firewall is set up. For those, the connection falls back to a relay,
@@ -68,7 +67,7 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="display text-xl text-ink">What we do keep</h2>
+            <h2 className="h-section text-ink">What we do keep</h2>
             <p className="mt-2">
               A session code, for as long as the session is open, and the fact that one or two browsers are
               connected to it. Half an hour after the last person leaves, that is deleted. No photographs,
@@ -82,7 +81,7 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="display text-xl text-ink">So: is it secure?</h2>
+            <h2 className="h-section text-ink">So: is it secure?</h2>
             <p className="mt-2">
               For what it is, yes. Your photographs are not stored, not indexed, not scanned and not
               recoverable by us, because we never have them. The flip side is that there is nothing to
@@ -91,15 +90,15 @@ export default function PrivacyPage() {
           </div>
         </div>
 
-        <div className="mt-12 border-2 border-ink bg-sheet p-6 shadow-hard">
-          <p className="display text-lg">Still want to read the code?</p>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+        <div className="panel mt-12 p-6">
+          <p className="h-section">Still want to read the code?</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
             {APP_NAME} is open source. The part that matters is the signalling server — it is about two
             hundred lines, and you can check for yourself that no photograph can reach it.
           </p>
           <a
             href="https://github.com/Deal-With-Muhammad/dwm-booth"
-            className="label mt-3 inline-flex items-center gap-2 hover:text-ink"
+            className="link mt-3 inline-block text-[15px]"
           >
             Read it on GitHub <span aria-hidden>→</span>
           </a>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function BoothPage() {
   return (
     <main>
-      <Suspense fallback={<div className="p-10 text-center font-mono text-sm text-ink-soft">Warming up the booth…</div>}>
+      <Suspense fallback={<div className="p-10 text-center text-[15px] text-ink-2">Warming up the booth…</div>}>
         <BoothRoute />
       </Suspense>
     </main>

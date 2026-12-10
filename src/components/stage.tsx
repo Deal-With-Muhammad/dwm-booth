@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import type { Phase } from "@/client/use-booth";
 import type { Filter } from "@/booth/filters";
 import { previewCss } from "@/booth/filters";
-import { Star } from "./marks";
 
 /**
  * What you look at while you pose: the live camera, the number counting down,
@@ -46,8 +45,8 @@ export function Stage({
   const css = previewCss(filter);
 
   return (
-    <div className={`relative overflow-hidden border-2 border-ink bg-strip ${className}`}>
-      <div className={remote ? "grid grid-cols-2 gap-px bg-ink" : ""}>
+    <div className={`relative overflow-hidden rounded-[8px] bg-cabin ring-1 ring-[var(--hairline)] ${className}`}>
+      <div className={remote ? "grid grid-cols-2 gap-px bg-[var(--hairline)]" : ""}>
         <video
           ref={videoRef}
           playsInline
@@ -75,23 +74,23 @@ export function Stage({
           <span
             key={i}
             className={`block size-1.5 rounded-full ${
-              i < index ? "bg-pink" : i === index && phase !== "idle" ? "bg-paper" : "bg-paper/35"
+              i < index ? "bg-ink" : i === index && phase !== "idle" ? "bg-m live-dot" : "bg-ink/25"
             }`}
           />
         ))}
       </div>
 
       {remote && (
-        <div className="pointer-events-none absolute right-2 top-2 flex items-center gap-1 bg-ink/70 px-1.5 py-0.5">
-          <Star className="text-pink" size={9} />
-          <span className="font-mono text-[9px] uppercase tracking-wider text-paper">Linked</span>
+        <div className="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5 rounded-[2px] bg-cabin/80 px-2 py-1">
+          <span aria-hidden className="block size-1.5 rounded-full bg-c" />
+          <span className="text-[12px] text-ink-2">Linked</span>
         </div>
       )}
 
       {/* The countdown. */}
       {phase === "counting" && count > 0 && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <span key={count} className="tick display text-[22vw] leading-none text-paper drop-shadow-[0_4px_0_rgba(0,0,0,0.35)] sm:text-[9rem]">
+          <span key={count} className="tick display text-[22vw] leading-none text-m sm:text-[7rem]">
             {count}
           </span>
         </div>
@@ -100,7 +99,7 @@ export function Stage({
       {/* Say cheese. */}
       {phase === "counting" && count === 0 && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <span className="display bg-pink px-3 py-1 text-2xl text-white">Hold it</span>
+          <span className="rounded-[2px] bg-cabin/85 px-3 py-1.5 text-[15px] font-semibold text-ink">Hold it</span>
         </div>
       )}
 

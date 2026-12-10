@@ -5,7 +5,6 @@ import { Button, toast } from "@heroui/react";
 import QRCode from "qrcode";
 import { link, useLink } from "@/client/link";
 import { SITE_URL } from "@/shared/constants";
-import { Star } from "./marks";
 
 /**
  * The long-distance half of the booth.
@@ -87,16 +86,15 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
 
   if (net.status === "idle" || net.status === "ended") {
     return (
-      <div className="card-print p-4">
+      <div className="panel p-4">
         <div className="flex items-start gap-3">
-          <Star className="mt-0.5 shrink-0 text-pink" size={16} />
           <div className="min-w-0 flex-1">
-            <h2 className="display text-base">Not in the same room?</h2>
-            <p className="mt-1 text-sm text-ink-soft">
+            <h2 className="h-section">Not in the same room?</h2>
+            <p className="mt-1 text-[15px] text-ink-2">
               Open a booth, send them the link, and you both appear on the same strip — one of you on each
               side of every frame. The photos go straight between your two browsers.
             </p>
-            <Button size="sm" className="btn-print mt-3 bg-ink text-paper hover:bg-pink" onPress={open} isDisabled={opening || !stream}>
+            <Button size="sm" className="btn mt-3" onPress={open} isDisabled={opening || !stream}>
               {opening ? "Opening…" : "Open a booth"}
             </Button>
           </div>
@@ -109,25 +107,25 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
 
   if (net.status === "connecting" || (net.status === "waiting" && !net.peerPresent)) {
     return (
-      <div className="card-print p-4">
-        <h2 className="display text-base">Send them this</h2>
+      <div className="panel p-4">
+        <h2 className="h-section">Send them this</h2>
         <div className="mt-3 flex flex-wrap items-center gap-4">
           {qr && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={qr} alt={`QR code for the booth link, code ${code}`} className="size-24 border-2 border-ink" />
+            <img src={qr} alt={`QR code for the booth link, code ${code}`} className="size-24 rounded-[2px]" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="label">Code</p>
-            <p className="display text-4xl tracking-[0.1em]">{code}</p>
-            <p className="mt-1 truncate font-mono text-[11px] text-ink-soft">{url}</p>
+            <p className="meta">Code</p>
+            <p className="display text-[44px] tracking-[0.04em]">{code}</p>
+            <p className="mt-1 truncate meta text-ink-2">{url}</p>
           </div>
         </div>
         <div className="mt-3 flex gap-2">
-          <Button size="sm" className="btn-print bg-ink text-paper hover:bg-pink" onPress={sendIt}>Send the link</Button>
-          <Button size="sm" variant="secondary" className="btn-print bg-sheet text-ink" onPress={copy}>Copy</Button>
+          <Button size="sm" className="btn" onPress={sendIt}>Send the link</Button>
+          <Button size="sm" variant="secondary" className="btn-quiet" onPress={copy}>Copy</Button>
           <Button size="sm" variant="ghost" onPress={() => link.leave()}>Cancel</Button>
         </div>
-        <p className="mt-3 font-mono text-[11px] text-ink-soft">
+        <p className="mt-3 meta text-ink-2">
           Waiting for them to open it. The booth closes itself if nobody comes.
         </p>
       </div>
@@ -137,13 +135,13 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
   // ---------- both in ----------
 
   return (
-    <div className="card-print p-4">
+    <div className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="display text-base">
+          <p className="h-section">
             {!net.peerPresent ? "They left" : net.peerName ? `${net.peerName} is in` : "They're in"}
           </p>
-          <p className="mt-0.5 font-mono text-[11px] text-ink-soft">
+          <p className="mt-0.5 meta text-ink-2">
             {net.connected
               ? net.relayed
                 ? "Connected through a relay. Your photos are still end-to-end encrypted and are not stored."
@@ -159,15 +157,15 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
 
       {net.isHost && (
         <div className="mt-3 flex items-center gap-2">
-          <span className="label">On the strip</span>
+          <span className="text-[13px] text-ink-2">On the strip</span>
           {(["split", "alternate"] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => link.setSettings({ ...net.settings, pairing: p })}
               aria-pressed={net.settings.pairing === p}
-              className={`border-2 px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition ${
-                net.settings.pairing === p ? "border-ink bg-ink text-paper" : "border-ink/20 bg-sheet text-ink-soft hover:border-ink"
+              className={`rounded-[2px] border px-2.5 py-1 text-[13px] transition ${
+                net.settings.pairing === p ? "border-transparent bg-ink text-cabin" : "border-[var(--hairline)] text-ink-2 hover:text-ink"
               }`}
             >
               {p === "split" ? "Side by side" : "Taking turns"}
@@ -176,7 +174,7 @@ export function LinkPanel({ joinCode, stream }: { joinCode?: string; stream: Med
         </div>
       )}
 
-      {net.error && <p className="mt-2 font-mono text-[11px] text-pink">{net.error}</p>}
+      {net.error && <p className="meta mt-2 text-m">{net.error}</p>}
     </div>
   );
 }

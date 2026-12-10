@@ -3,7 +3,7 @@ import Link from "next/link";
 import { TEMPLATES } from "@/templates/templates";
 import { CATEGORY_NAMES, type TemplateCategory } from "@/templates/types";
 import { SampleStrip } from "@/components/samples";
-import { Star, Wordmark } from "@/components/marks";
+import { Wordmark } from "@/components/wordmark";
 
 export const metadata: Metadata = {
   title: "All 50 photo booth designs",
@@ -17,20 +17,16 @@ const ORDER = Object.keys(CATEGORY_NAMES) as TemplateCategory[];
 export default function TemplatesPage() {
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
-        <Link href="/" className="text-xl"><Wordmark /></Link>
-        <Link href="/booth" className="label hover:text-ink">Open the booth →</Link>
+      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
+        <Link href="/"><Wordmark /></Link>
+        <Link href="/booth" className="nav-link">Open the booth</Link>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <h1 className="display text-5xl leading-[0.9] sm:text-6xl">
-          Fifty papers
-          <br />
-          <span className="text-pink">to print on.</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-soft">
+        <h1 className="display text-[clamp(2.5rem,5vw,4rem)]">Fifty papers to print on.</h1>
+        <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-2">
           Every design is drawn around your photographs while you watch, at whatever size you ask for.
-          The ones marked with a star are part of the four dollar unlock; the other thirty-eight are free.
+          Thirty-eight are free; the twelve marked $4 come with the one-off unlock.
         </p>
 
         {ORDER.map((category) => {
@@ -40,19 +36,21 @@ export default function TemplatesPage() {
             <section key={category} className="mt-14">
               <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-2">
                 <h2 className="display text-2xl">{CATEGORY_NAMES[category]}</h2>
-                <span className="label">{group.length} designs</span>
+                <span className="meta">{group.length}</span>
               </div>
               <div className="mt-6 grid grid-cols-2 items-start gap-5 sm:grid-cols-3 lg:grid-cols-5">
                 {group.map((t, i) => (
                   <figure key={t.id}>
-                    <div className="mx-auto w-fit border border-ink/15 shadow-hard-sm">
+                    <div className="mx-auto w-fit rounded-[2px] border border-[var(--hairline)]">
                       <SampleStrip template={t.id} seed={i} width={260} fitMax="max-h-72" />
                     </div>
                     <figcaption className="mt-2 flex items-center gap-1.5">
-                      {t.premium && <Star className="shrink-0 text-pink" size={10} />}
-                      <span className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                        {t.name}
-                      </span>
+                      <span className="truncate text-[13px] text-ink-2">{t.name}</span>
+                      {t.premium && (
+                        <span className="shrink-0 rounded-[2px] px-1 text-[11px] font-semibold text-y" style={{ background: "color-mix(in oklab, var(--y) 14%, transparent)" }}>
+                          $4
+                        </span>
+                      )}
                     </figcaption>
                   </figure>
                 ))}
@@ -61,14 +59,9 @@ export default function TemplatesPage() {
           );
         })}
 
-        <div className="mt-16 border-2 border-ink bg-ink p-8 text-center shadow-hard">
-          <p className="display text-2xl text-paper sm:text-3xl">Try one on.</p>
-          <Link
-            href="/booth"
-            className="display mt-5 inline-block border-2 border-paper bg-pink px-6 py-3 text-lg text-white transition hover:bg-paper hover:text-ink"
-          >
-            Open the booth
-          </Link>
+        <div className="rule mt-20 flex flex-wrap items-center justify-between gap-4 pt-8">
+          <p className="text-[17px]">Open the booth — no account needed.</p>
+          <Link href="/booth" className="btn">Open the booth</Link>
         </div>
       </main>
     </>

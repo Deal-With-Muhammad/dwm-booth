@@ -1,226 +1,160 @@
 import Link from "next/link";
 import { TEMPLATES } from "@/templates/templates";
-import { LAYOUTS } from "@/booth/layouts";
 import { FILTERS } from "@/booth/filters";
-import { APP_NAME, SITE_URL } from "@/shared/constants";
+import { APP_NAME } from "@/shared/constants";
 import { SampleStrip } from "@/components/samples";
-import { Star, Wordmark } from "@/components/marks";
+import { Wordmark } from "@/components/wordmark";
+import { HeroPanel } from "@/components/hero-panel";
 import { AccountButton } from "@/components/sign-in";
 
-const HOW = [
-  { n: "01", h: "Press go", p: "Three, two, one, flash. Four times over, with just enough gap to change your face." },
-  { n: "02", h: "Pick the paper", p: "Fifty designs, every one of them printed around your photos while you watch." },
-  { n: "03", h: "Keep it", p: "Download the strip full size. Print it, send it, put it in a phone case." },
+/** Five finished strips, each named for what it refers to. */
+const SHELF = [
+  { id: "two-cities", label: "Two cities — 2×6, 4 frames" },
+  { id: "midnight", label: "Kiosk black — 2×6, 4 frames" },
+  { id: "film-35", label: "Colour negative — 2×6, 4 frames" },
+  { id: "receipt", label: "Till receipt — 2×6, 4 frames" },
+  { id: "newsprint", label: "Late edition — 2×6, 4 frames" },
 ];
 
 const FAQ = [
   {
-    q: "Do my photos get uploaded anywhere?",
-    a: "No. The camera runs in your browser and the strip is drawn in your browser. When two of you are linked from different places, the photos travel directly between your two browsers over an encrypted connection. There is no endpoint on our servers that accepts a photograph.",
+    q: "Do my photos get uploaded?",
+    a: "No. The camera and the strip both run in your browser. When two of you shoot together the frames go browser to browser over WebRTC; our server only passes the connection details.",
   },
   {
     q: "How does the long-distance booth work?",
-    a: "One of you opens a booth and sends the other a link. Both browsers then connect to each other directly. You see each other live, the countdown runs on both screens at once, and each of you ends up with the same strip — one of you on each side of every frame.",
+    a: "One of you sends a link. The two browsers connect directly, the countdown runs on both at once, and each window holds one of you on each side.",
   },
   {
     q: "Do I need an account?",
-    a: "Not to take photos. You can open the site, shoot a strip and download it without signing up for anything. An account only matters for the paid designs.",
+    a: "Not to shoot or download. An account only matters for the paid designs.",
   },
-  { q: "Does it work on a phone?", a: "Yes. It uses the front camera, and the strip comes out at a size worth printing." },
+  {
+    q: "Does it work on a phone?",
+    a: "Yes, on the front camera, at a size worth printing.",
+  },
   {
     q: "What does it cost?",
-    a: "Most of it is free, including thirty-eight of the fifty designs and eleven of the filters. The rest are part of a one-off four dollar unlock. There is no subscription.",
+    a: `${TEMPLATES.filter((t) => !t.premium).length} of the ${TEMPLATES.length} designs and ${FILTERS.filter((f) => !f.premium).length} of the ${FILTERS.length} filters are free. The rest is a one-off $4 unlock, not a subscription.`,
   },
 ];
 
 export default function Home() {
-  const freeCount = TEMPLATES.filter((t) => !t.premium).length;
-
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-6">
-        <span className="text-xl">
-          <Wordmark />
-        </span>
-        <nav className="flex items-center gap-4">
-          <Link href="/templates" className="label hover:text-ink">Designs</Link>
-          <Link href="/privacy" className="label hover:text-ink">Privacy</Link>
+      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
+        <Wordmark />
+        <nav className="flex items-center gap-6">
+          <Link href="/templates" className="nav-link">Designs</Link>
+          <Link href="/privacy" className="nav-link">Privacy</Link>
+          <Link href="/booth" className="nav-link">Open the booth</Link>
           <AccountButton />
         </nav>
       </header>
 
-      <main>
-        {/* ---------------- hero ---------------- */}
-        <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pt-20">
-          <div>
-            <p className="label flex items-center gap-2">
-              <Star className="text-pink" size={12} />
-              A photo booth that lives in your browser
-            </p>
-            <h1 className="display mt-5 text-balance text-[12.5vw] leading-[0.86] sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
-              Four poses.
-              <br />
-              One strip.
-              <br />
-              <span className="text-pink">Two cities.</span>
-            </h1>
-            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft">
-              The booth from the shopping centre, except one of you can be in Karachi and the other in
-              Kuala Lumpur. Same countdown, same flash, same strip at the end — and the photographs
-              never leave the two browsers that took them.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/booth"
-                className="display border-2 border-ink bg-ink px-6 py-3 text-lg text-paper shadow-hard transition hover:-translate-y-0.5 hover:shadow-pink"
-              >
-                Open the booth
-              </Link>
-              <Link href="/templates" className="display border-2 border-ink px-5 py-3 text-lg transition hover:bg-ink hover:text-paper">
-                See the {TEMPLATES.length} designs
-              </Link>
-            </div>
-
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-px border-2 border-ink bg-ink">
-              {[
-                [String(TEMPLATES.length), "designs"],
-                [String(FILTERS.length), "filters"],
-                [String(LAYOUTS.length), "layouts"],
-              ].map(([n, label]) => (
-                <div key={label} className="bg-sheet px-3 py-3">
-                  <dt className="display text-2xl">{n}</dt>
-                  <dd className="label mt-0.5">{label}</dd>
-                </div>
-              ))}
-            </dl>
+      <main className="mx-auto w-full max-w-[1240px] px-6">
+        {/* ---------------- hero: the product running ---------------- */}
+        <section className="grid gap-10 pt-10 lg:grid-cols-12 lg:items-center lg:pt-16">
+          {/* On a phone the thing you do sits above the thing you read. */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <HeroPanel />
           </div>
 
-          {/* Two strips, pinned to the page at a slight angle. */}
-          <div className="relative mx-auto flex w-full max-w-[22rem] justify-center gap-5 lg:max-w-[26rem]">
-            <div className="w-[44%] -rotate-3 border border-ink/15 shadow-hard">
-              <SampleStrip template="two-cities" seed={0} caption="4 POSES 1 SONG" width={360} />
-            </div>
-            <div className="mt-12 w-[44%] rotate-2 border border-ink/15 shadow-hard">
-              <SampleStrip template="midnight" seed={3} width={360} />
-            </div>
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <h1 className="display text-[clamp(2.5rem,4.4vw,3.5rem)]">
+              A photo booth two people can use from two different cities.
+            </h1>
+            <p className="mt-6 text-[17px] text-ink-2">
+              Four poses, three seconds apart, and a strip at the end. If a friend joins your session,
+              each window holds both of you — their camera, your camera, the same countdown.
+            </p>
+            <p className="meta mt-6">
+              4 shots · 3s apart · 2×6in at 300dpi ·{" "}
+              <Link href="/privacy" className="link">nothing leaves your browser</Link>
+            </p>
           </div>
         </section>
 
-        {/* ---------------- the band ---------------- */}
-        <div className="border-y-2 border-ink bg-ink py-2.5">
-          <p className="display flex items-center justify-center gap-3 text-center text-sm text-paper sm:text-base">
-            <Star className="text-pink" size={13} />
-            No sign-up to shoot
-            <Star className="text-pink" size={13} />
-            Nothing uploaded
-            <Star className="text-pink" size={13} />
-            Works on a phone
-          </p>
-        </div>
-
-        {/* ---------------- how ---------------- */}
-        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="display text-3xl sm:text-4xl">How it goes</h2>
-          <div className="mt-8 grid gap-px border-2 border-ink bg-ink sm:grid-cols-3">
-            {HOW.map((s) => (
-              <div key={s.n} className="bg-sheet p-6">
-                <p className="display text-pink text-5xl leading-none">{s.n}</p>
-                <h3 className="display mt-4 text-xl">{s.h}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{s.p}</p>
-              </div>
+        {/* ---------------- what comes out ---------------- */}
+        <section className="pt-24">
+          <h2 className="h-section">What comes out</h2>
+          <div className="-mx-6 mt-6 flex gap-5 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0">
+            {SHELF.map((s, i) => (
+              <figure key={s.id} className="w-[168px] shrink-0 sm:w-[196px]">
+                <div className="rounded-[2px] border border-[var(--hairline)]">
+                  <SampleStrip template={s.id} seed={i * 3} width={280} />
+                </div>
+                <figcaption className="mt-2 text-[13px] text-ink-2">{s.label}</figcaption>
+              </figure>
             ))}
           </div>
         </section>
 
-        {/* ---------------- long distance ---------------- */}
-        <section className="border-y-2 border-ink bg-[#101828] text-[#e8ecf5]">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="mx-auto w-full max-w-[250px] rotate-1 shadow-[6px_6px_0_0_#7aa2ff]">
-              <SampleStrip template="long-distance" seed={1} caption="SAME MOMENT" width={360} />
+        {/* ---------------- two cities ---------------- */}
+        <section className="pt-24">
+          <h2 className="h-section">Two cities</h2>
+          <div className="panel mt-6 p-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { tick: "var(--m)", id: "long-distance", seed: 1 },
+                { tick: "var(--c)", id: "long-distance", seed: 5 },
+              ].map((side, i) => (
+                <div key={i} className="relative overflow-hidden rounded-[8px] bg-cabin p-4">
+                  <span
+                    aria-hidden
+                    className="absolute left-0 top-0 h-full w-[2px]"
+                    style={{ background: side.tick }}
+                  />
+                  <SampleStrip template={side.id} seed={side.seed} solo fitMax="max-h-[260px]" width={240} />
+                </div>
+              ))}
             </div>
-            <div>
-              <p className="label text-[#7aa2ff]">For the ones in two places</p>
-              <h2 className="display mt-4 text-4xl leading-[0.9] sm:text-5xl">
-                One booth,
-                <br />
-                two time zones.
-              </h2>
-              <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#b9c3d6]">
-                Send them a link. Their camera appears next to yours, the countdown runs on both screens
-                at the same time, and every frame of the strip has one of you on each side. You both
-                end up with the same picture.
-              </p>
-              <p className="mt-5 max-w-lg border-l-2 border-[#7aa2ff] pl-4 text-[15px] leading-relaxed text-[#9aa6bd]">
-                The photographs go straight from one browser to the other, encrypted end to end. Our
-                server learns that two people want to shoot together and introduces them. It never
-                receives a frame, and it could not read one if it did.
-              </p>
-              <Link
-                href="/privacy"
-                className="label mt-5 inline-flex items-center gap-2 text-[#7aa2ff] hover:text-white"
-              >
-                How that actually works
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
+            <p className="meta mt-4 text-center">Session BDGX · both cameras live</p>
           </div>
+          <p className="mt-4 text-[15px] text-ink-2">
+            One of you opens a booth and sends the other the link. Both cameras run, the countdown runs
+            on both screens, and each of you ends up with the same strip.
+          </p>
         </section>
 
         {/* ---------------- designs ---------------- */}
-        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="display text-3xl sm:text-4xl">Fifty papers</h2>
-              <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink-soft">
-                Classic booth strips, film edges, the ones for two, and a few that are simply loud.
-                {" "}{freeCount} of them are free.
-              </p>
-            </div>
-            <Link href="/templates" className="label hover:text-ink">See all {TEMPLATES.length} →</Link>
+        <section className="pt-24">
+          <div className="flex items-baseline justify-between gap-6">
+            <h2 className="h-section">{TEMPLATES.length} designs</h2>
+            <Link href="/templates" className="nav-link">See all</Link>
           </div>
-
-          <div className="-mx-4 mt-8 flex gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
-            {["arcade", "film-35", "sweetheart", "acid", "newsprint", "disco", "sage", "kodak"].map((id, i) => (
-              <div key={id} className="w-36 shrink-0 border border-ink/15 shadow-hard-sm sm:w-40">
-                <SampleStrip template={id} seed={i} width={240} />
+          <div className="-mx-6 mt-6 flex gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0">
+            {["arcade", "kodak", "sweetheart", "contact-sheet", "airmail", "prom", "oat", "ticket"].map((id, i) => (
+              <div key={id} className="w-[124px] shrink-0 rounded-[2px] border border-[var(--hairline)]">
+                <SampleStrip template={id} seed={i * 2 + 1} width={200} />
               </div>
             ))}
           </div>
         </section>
 
-        {/* ---------------- faq ---------------- */}
-        <section className="mx-auto w-full max-w-3xl px-4 pb-20 sm:px-6">
-          <h2 className="display text-3xl sm:text-4xl">Questions</h2>
-          <dl className="mt-6">
+        {/* ---------------- questions ---------------- */}
+        <section className="pt-24">
+          <h2 className="h-section">Questions</h2>
+          <dl className="mt-6 max-w-[62ch]">
             {FAQ.map((f) => (
-              <div key={f.q} className="border-t-2 border-ink py-5">
-                <dt className="display text-lg">{f.q}</dt>
-                <dd className="mt-2 text-[15px] leading-relaxed text-ink-soft">{f.a}</dd>
+              <div key={f.q} className="rule py-5 first:border-t-0 first:pt-0">
+                <dt className="text-[17px] font-semibold">{f.q}</dt>
+                <dd className="mt-2 text-[15px] text-ink-2">{f.a}</dd>
               </div>
             ))}
           </dl>
-
-          <div className="mt-10 border-2 border-ink bg-ink p-8 text-center shadow-hard">
-            <p className="display text-2xl text-paper sm:text-3xl">Go and pull a face.</p>
-            <Link
-              href="/booth"
-              className="display mt-5 inline-block border-2 border-paper bg-pink px-6 py-3 text-lg text-white transition hover:bg-paper hover:text-ink"
-            >
-              Open the booth
-            </Link>
-          </div>
         </section>
       </main>
 
-      <footer className="border-t-2 border-ink">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
-          <span className="label">{APP_NAME} — {new Date().getFullYear()}</span>
-          <nav className="flex gap-4">
-            <Link href="/templates" className="label hover:text-ink">Designs</Link>
-            <Link href="/privacy" className="label hover:text-ink">Privacy</Link>
-            <a href="https://dealwithmuhammad.com" className="label hover:text-ink">Made by DWM</a>
+      <footer className="mt-24 border-t border-[var(--hairline-2)]">
+        <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7">
+          <Wordmark />
+          <nav className="flex gap-6">
+            <Link href="/templates" className="nav-link">Designs</Link>
+            <Link href="/privacy" className="nav-link">Privacy</Link>
+            <a href="https://dealwithmuhammad.com" className="nav-link">DWM</a>
           </nav>
+          <span className="meta text-[11px]">2×6in · 300dpi · PNG</span>
         </div>
       </footer>
 
@@ -230,6 +164,7 @@ export default function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
+            name: APP_NAME,
             mainEntity: FAQ.map((f) => ({
               "@type": "Question",
               name: f.q,
