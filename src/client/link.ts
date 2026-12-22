@@ -33,12 +33,7 @@ export interface LinkSnapshot {
   error: string | null;
 }
 
-const DEFAULT_SETTINGS: SessionSettings = {
-  layout: "strip-4",
-  template: "two-cities",
-  filter: "film",
-  pairing: "split",
-};
+const DEFAULT_SETTINGS: SessionSettings = { frame: "neighbours", look: "natural", paper: "#ffffff", caption: "" };
 
 const IDLE: LinkSnapshot = {
   status: "idle",
@@ -69,12 +64,13 @@ interface Incoming {
 export interface LinkHandlers {
   /** Their camera, ready to put in a <video>. */
   onRemoteStream?: (stream: MediaStream | null) => void;
-  /** Both sides should start counting down to this moment. */
-  onShoot?: (at: number, shots: number) => void;
+  /** Both sides start counting down now, to shoot these takes. */
+  onShoot?: (takes: number[], seconds: number, fresh: boolean) => void;
   /** Their half of shot `index` has arrived, as JPEG bytes. */
   onShot?: (index: number, bytes: ArrayBuffer) => void;
   /** The host asked to start over. */
-  onRetake?: () => void;
+  /** They started over, or (`cancel`) only stopped the shoot that was running. */
+  onRetake?: (cancel: boolean) => void;
 }
 
 class Link {
@@ -187,6 +183,15 @@ class Link {
     };
   }
 
+  /** The camera was swapped for another one: send that instead, without reconnecting. */
+  useCamera(stream: MediaStream) {
+    if (!this.stream || this.stream === stream) return;
+    this.stream = stream;
+    const track = stream.getVideoTracks()[0];
+    const sender = this.pc?.getSenders().find((x) => x.track?.kind === "video");
+    if (track && sender) void sender.replaceTrack(track).catch(() => {});
+  }
+
   /** Leaves for good and lets go of everything. */
   leave() {
     this.closing = true;
@@ -207,12 +212,12 @@ class Link {
   }
 
   /** Host only: both sides count down to the same instant. */
-  startShoot(shots: number) {
-    this.send({ t: "shoot", shots });
+  startShoot(takes: number[], seconds: number, fresh: boolean) {
+    this.send({ t: "shoot", takes, seconds, fresh });
   }
 
-  retake() {
-    this.send({ t: "retake" });
+  retake(cancel = false) {
+    this.send({ t: "retake", cancel });
   }
 
   // ---------- sending a photograph straight to them ----------
@@ -278,10 +283,10 @@ class Link {
         this.set({ settings: msg.settings as SessionSettings });
         return;
       case "shoot":
-        this.handlers.onShoot?.(Number(msg.at), Number(msg.shots));
+        this.handlers.onShoot?.((msg.takes as number[]) ?? [], Number(msg.seconds) || 3, msg.fresh !== false);
         return;
       case "retake":
-        this.handlers.onRetake?.();
+        this.handlers.onRetake?.(msg.cancel === true);
         return;
       case "signal":
         await this.onSignal(msg.data as Record<string, unknown>);

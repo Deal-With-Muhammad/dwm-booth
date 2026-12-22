@@ -1,22 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Gloock, Figtree, DM_Mono, Newsreader } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { APP_NAME, SITE_URL, TAGLINE } from "@/shared/constants";
 import { Providers } from "./providers";
 import "./globals.css";
 
-// Five cuts. Four carry the interface; the fifth exists only so the canvas can
-// draw it, because a strip can only be set in a face the document has loaded.
-const display = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-display-face", display: "swap" });
-const body = Figtree({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-body", display: "swap" });
-const mono = DM_Mono({ subsets: ["latin"], weight: "400", variable: "--font-mono-face", display: "swap" });
-const serif = Newsreader({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-serif-face", display: "swap" });
+const face = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-face", display: "swap" });
 
 const description =
-  "A photo booth that works in your browser. Four poses, one printed strip, fifty designs. Shoot together in one room, or link up from two cities — your photos go straight between your two browsers and never touch our servers.";
+  "A free online photo booth where your camera opens inside the frame: a washing machine, a vending machine, a goldfish bowl, a cat asleep on your prints. Shoot alone, together, or with someone in another city. Nothing is uploaded.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${APP_NAME} — online photo booth for two`, template: `%s · ${APP_NAME}` },
+  title: { default: `${APP_NAME}: a photo booth inside almost anything`, template: `%s · ${APP_NAME}` },
   description,
   applicationName: APP_NAME,
   alternates: { canonical: "/" },
@@ -29,13 +24,14 @@ export const metadata: Metadata = {
     "webcam photo strip",
   ],
   openGraph: {
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "People in the doors of two washing machines, at four windows of a brick building, and in two goldfish bowls" }],
     type: "website",
     url: SITE_URL,
     siteName: APP_NAME,
-    title: `${APP_NAME} — online photo booth for two`,
+    title: `${APP_NAME}: a photo booth inside almost anything`,
     description,
   },
-  twitter: { card: "summary_large_image", title: `${APP_NAME} — ${TAGLINE}`, description },
+  twitter: { card: "summary_large_image", title: `${APP_NAME}: ${TAGLINE}`, description },
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
 };
 
@@ -43,16 +39,16 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b0d10",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${body.variable} ${display.variable} ${mono.variable} ${serif.variable}`}
+      className={face.variable}
     >
-      <body className="bg-cabin text-ink font-sans antialiased">
+      <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

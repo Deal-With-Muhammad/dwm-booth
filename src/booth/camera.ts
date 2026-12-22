@@ -1,5 +1,8 @@
 "use client";
 
+import { jpeg } from "./jpeg";
+import type { Photo } from "./takes";
+
 /**
  * The camera, and nothing else.
  *
@@ -69,74 +72,107 @@ export function stopStream(stream: MediaStream | null) {
   stream?.getTracks().forEach((t) => t.stop());
 }
 
-/**
- * One frame, lifted out of the live picture.
- *
- * `createImageBitmap` keeps it off the main thread where the browser allows
- * it; the canvas fallback covers the rest. Either way the result is a plain
- * picture living in this tab's memory.
- */
-export async function grabFrame(video: HTMLVideoElement): Promise<ImageBitmap | HTMLCanvasElement> {
-  if (!video.videoWidth || !video.videoHeight) {
-    throw new Error("The camera hasn't warmed up yet. Give it a second.");
-  }
-  if (typeof createImageBitmap === "function") {
-    try {
-      return await createImageBitmap(video);
-    } catch {
-      /* fall through to the canvas */
-    }
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This browser cannot take a picture from the camera.");
-  ctx.drawImage(video, 0, 0);
-  return canvas;
+/** Bigger than any window on any frame, small enough to send to somebody quickly. */
+const LONG_SIDE = 1600;
+
+async function photoFrom(canvas: HTMLCanvasElement): Promise<Photo> {
+  return { url: URL.createObjectURL(jpeg(canvas, 0.92)), width: canvas.width, height: canvas.height, source: canvas };
+}
+
+function sized(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const k = Math.min(1, LONG_SIDE / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k);
+  c.height = Math.round(h * k);
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("This browser can't take a picture from the camera.");
+  return [c, ctx];
 }
 
 /**
- * A captured frame, small enough to hand to the other person over the direct
- * connection between the two browsers. Quality is deliberately high: it has
- * to survive being printed, and nothing is paying for bandwidth but them.
+ * Takes the picture. `mirrored` keeps it the way it looked on screen, so a
+ * heart you aimed at the person beside you still points at them.
  */
-export async function frameToBytes(frame: CanvasImageSource & { width: number; height: number }, maxWidth = 1280, quality = 0.86): Promise<ArrayBuffer> {
-  const scale = Math.min(1, maxWidth / frame.width);
-  const w = Math.round(frame.width * scale);
-  const h = Math.round(frame.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This browser cannot prepare the picture to send.");
-  ctx.drawImage(frame, 0, 0, w, h);
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
-  if (!blob) throw new Error("Couldn't prepare the picture to send.");
-  return blob.arrayBuffer();
+export function capture(video: HTMLVideoElement, mirrored: boolean): Promise<Photo> {
+  if (!video.videoWidth) return Promise.reject(new Error("The camera isn't ready yet. Give it a second."));
+  const [c, ctx] = sized(video.videoWidth, video.videoHeight);
+  if (mirrored) {
+    ctx.translate(c.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(video, 0, 0, c.width, c.height);
+  return photoFrom(c);
 }
 
-/** The other way round: bytes that arrived over the direct connection. */
-export async function bytesToFrame(bytes: ArrayBuffer): Promise<ImageBitmap | HTMLImageElement> {
-  const blob = new Blob([bytes], { type: "image/jpeg" });
-  if (typeof createImageBitmap === "function") {
-    try {
-      return await createImageBitmap(blob);
-    } catch {
-      /* fall through */
-    }
-  }
-  const url = URL.createObjectURL(blob);
+/** A picture somebody already has, chosen from their phone. It is read here and goes nowhere. */
+export async function photoFromFile(file: Blob): Promise<Photo> {
+  const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
-      img.onerror = () => reject(new Error("The picture that arrived couldn't be read."));
+      img.onerror = () => reject(new Error("That file isn't a picture this browser can open."));
       img.src = url;
     });
-    return img;
+    const [c, ctx] = sized(img.naturalWidth, img.naturalHeight);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return await photoFrom(c);
   } finally {
-    // The decoded picture no longer needs the blob behind it.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    URL.revokeObjectURL(url);
   }
+}
+
+/** The picture as bytes, for the other person's browser. */
+export async function photoBytes(photo: Photo): Promise<ArrayBuffer> {
+  return (await fetch(photo.url)).arrayBuffer();
+}
+
+export function photoFromBytes(bytes: ArrayBuffer): Promise<Photo> {
+  return photoFromFile(new Blob([bytes], { type: "image/jpeg" }));
+}
+
+/**
+ * A camera that isn't one, for `/booth?demo=friends`: it plays through the
+ * sample photos, so the booth can be filmed or tested without a webcam.
+ */
+export async function demoStream(cast: string): Promise<MediaStream> {
+  const name = /^(friends|couple|gran|uni|her|him)$/.test(cast) ? cast : "friends";
+  const pics = await Promise.all(
+    [1, 2, 3, 4].map(
+      (n) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = `/people/${name}-${n}.webp`;
+        }),
+    ),
+  );
+  const c = document.createElement("canvas");
+  c.width = c.height = 720;
+  const ctx = c.getContext("2d")!;
+  const started = performance.now();
+  const draw = () => {
+    const t = (performance.now() - started) / 1000;
+    const k = 1.03 + Math.sin(t * 1.3) * 0.012;
+    ctx.save();
+    // The stage mirrors a front camera, so play it mirrored to come out right.
+    ctx.translate(720, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(360 + Math.sin(t) * 5, 360);
+    ctx.scale(k, k);
+    ctx.drawImage(pics[Math.floor(t / 1.6) % 4]!, -360, -360, 720, 720);
+    ctx.restore();
+  };
+  draw();
+  const timer = setInterval(draw, 50);
+  const stream = c.captureStream(20);
+  for (const track of stream.getTracks()) {
+    const stop = track.stop.bind(track);
+    track.stop = () => {
+      clearInterval(timer);
+      stop();
+    };
+  }
+  return stream;
 }

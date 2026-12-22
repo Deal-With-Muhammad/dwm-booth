@@ -1,18 +1,12 @@
-/**
- * The wordmark: four stacked cells, which is what a strip is, and the name.
- *
- * Monochrome on purpose. A coloured glyph beside a product name is decoration,
- * and decoration is the thing this site does not do.
- */
-export function Wordmark({ className = "" }: { className?: string }) {
+/** The name, beside a strip of four. */
+export function Wordmark() {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span aria-hidden className="flex flex-col gap-[2px]">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="block h-[2px] w-[9px] rounded-[1px] bg-ink" />
-        ))}
-      </span>
-      <span className="text-[15px] font-semibold tracking-[-0.008em] text-ink">Booth</span>
+    <span className="inline-flex items-center gap-2.5">
+      <svg width="13" height="30" viewBox="0 0 13 30" aria-hidden>
+        <rect width="13" height="30" rx="1.5" fill="#d3262e" />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x="2.500" y={2.5 + i * 6.300} width="8" height="4.900" fill="#fff" />)}
+      </svg>
+      <span className="text-[22px] font-extrabold tracking-[-0.03em]">Booth</span>
     </span>
   );
 }

@@ -4,14 +4,14 @@ import { BoothRoute } from "./booth-route";
 
 export const metadata: Metadata = {
   title: "The booth",
-  description: "Four poses, a countdown, and a strip you can keep. Nothing is uploaded.",
+  description: "Your camera opens inside the frame. Press the button, pull faces, keep the picture. Nothing is uploaded.",
   robots: { index: false },
 };
 
 export default function BoothPage() {
   return (
     <main>
-      <Suspense fallback={<div className="p-10 text-center text-[15px] text-ink-2">Warming up the booth…</div>}>
+      <Suspense fallback={<div className="fixed inset-0 bg-[#141414]" />}>
         <BoothRoute />
       </Suspense>
     </main>

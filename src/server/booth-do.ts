@@ -54,21 +54,16 @@ interface Attachment {
   name: string;
 }
 
-/** What the two sides have agreed to print. Opinions about paper, not data about people. */
+/** What the two sides have agreed on. Opinions about paper, not data about people. */
 export interface SessionSettings {
-  layout: string;
-  template: string;
-  filter: string;
-  /** How two people share one window: side by side, or taking turns. */
-  pairing: "split" | "alternate";
+  frame: string;
+  look: string;
+  /** Plain strips only: the paper's colour and the line printed on it. */
+  paper: string;
+  caption: string;
 }
 
-const DEFAULT_SETTINGS: SessionSettings = {
-  layout: "strip-4",
-  template: "two-cities",
-  filter: "film",
-  pairing: "split",
-};
+const DEFAULT_SETTINGS: SessionSettings = { frame: "neighbours", look: "natural", paper: "#ffffff", caption: "" };
 
 export function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -174,11 +169,12 @@ export class BoothRoom {
         if (!me.host) return;
         const next = msg.settings as SessionSettings | undefined;
         if (!next || typeof next !== "object") return;
+        const text = (v: unknown, or: string, max: number) => (typeof v === "string" ? v.slice(0, max) : or);
         const clean: SessionSettings = {
-          layout: String(next.layout ?? DEFAULT_SETTINGS.layout).slice(0, 32),
-          template: String(next.template ?? DEFAULT_SETTINGS.template).slice(0, 32),
-          filter: String(next.filter ?? DEFAULT_SETTINGS.filter).slice(0, 32),
-          pairing: next.pairing === "alternate" ? "alternate" : "split",
+          frame: text(next.frame, DEFAULT_SETTINGS.frame, 32),
+          look: text(next.look, DEFAULT_SETTINGS.look, 32),
+          paper: /^#[0-9a-f]{6}$/i.test(String(next.paper)) ? next.paper : DEFAULT_SETTINGS.paper,
+          caption: text(next.caption, "", 40),
         };
         await this.state.storage.put("settings", clean);
         this.broadcast({ t: "settings", settings: clean });
@@ -186,16 +182,15 @@ export class BoothRoom {
       }
       case "shoot": {
         if (!me.host) return;
-        // One instant both sides count down to, so the two halves of a window
-        // are the same moment rather than two moments a second apart.
-        const at = Date.now() + 900;
-        const shots = Math.min(32, Math.max(1, Number(msg.shots) || 4));
-        this.broadcast({ t: "shoot", at, shots });
+        // Which takes to shoot. Both browsers start counting when this arrives:
+        // two devices rarely agree about the time, but they do agree about now.
+        const takes = (Array.isArray(msg.takes) ? msg.takes : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < 16);
+        if (takes.length) this.broadcast({ t: "shoot", takes: takes.slice(0, 16), seconds: Math.min(10, Math.max(3, Number(msg.seconds) || 3)), fresh: msg.fresh !== false });
         return;
       }
       case "retake": {
         if (!me.host) return;
-        this.broadcast({ t: "retake" });
+        this.broadcast({ t: "retake", cancel: msg.cancel === true }, me.id);
         return;
       }
       case "ping":

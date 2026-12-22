@@ -53,24 +53,23 @@ export function SignInSheet() {
   return (
     <Modal.Backdrop isOpen={sheetOpen} onOpenChange={(open) => (open ? undefined : account.close())} variant="blur">
       <Modal.Container placement="center" size="sm">
-        <Modal.Dialog aria-label="Sign in to Booth" className="panel">
+        <Modal.Dialog aria-label="Sign in to Booth" className="sheet">
           <Modal.CloseTrigger />
           <Modal.Header>
-            <Modal.Heading className="h-section">
+            <Modal.Heading className="text-[22px] font-extrabold">
               {step === "email" ? "Sign in" : "Check your email"}
             </Modal.Heading>
           </Modal.Header>
 
           <Modal.Body>
             {!signInReady ? (
-              <p className="text-[15px] text-ink-2">
-                Sign-in isn't switched on here yet. The booth itself works without it — nothing you shoot
-                needs an account.
+              <p className="text-[15px] text-grey">
+                Sign-in isn't switched on here yet. You don't need it to take or save photos.
               </p>
             ) : step === "email" ? (
               <>
-                <p className="text-[15px] text-ink-2">
-                  Only so Booth Plus follows you between your phone and your laptop. No password, and
+                <p className="text-[15px] text-grey">
+                  Only so the paid frames follow you between your phone and your laptop. No password, and
                   shooting never needs an account.
                 </p>
                 <form
@@ -80,7 +79,7 @@ export function SignInSheet() {
                     if (email.trim()) void sendCode();
                   }}
                 >
-                  <label className="mb-1.5 block text-[13px] text-ink-2" htmlFor="signin-email">
+                  <label className="mb-1.5 block text-[13px] text-grey" htmlFor="signin-email">
                     Email
                   </label>
                   <input
@@ -92,11 +91,11 @@ export function SignInSheet() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-[2px] border border-[var(--hairline)] bg-cabin px-3 py-2.5 text-[15px] outline-none focus:border-[color-mix(in_oklab,var(--ink)_35%,transparent)]"
+                    className="h-12 w-full border border-[#b9b9b9] px-3 text-[16px] outline-none focus:border-ink"
                   />
                   <Button
                     type="submit"
-                    className="btn mt-4 w-full"
+                    className="btn-red mt-4 w-full"
                     isDisabled={busy || !email.trim()}
                   >
                     {busy ? "Sending…" : "Send me a code"}
@@ -105,8 +104,8 @@ export function SignInSheet() {
               </>
             ) : (
               <>
-                <p className="text-[15px] text-ink-2">
-                  We sent six digits to <span className="font-mono text-ink">{email.trim()}</span>. They work
+                <p className="text-[15px] text-grey">
+                  We sent six digits to <span className="font-semibold text-ink">{email.trim()}</span>. They work
                   for ten minutes.
                 </p>
                 <div className="mt-4 flex justify-center">
@@ -124,7 +123,7 @@ export function SignInSheet() {
                         <InputOTP.Slot
                           key={i}
                           index={i}
-                          className="size-11 rounded-[2px] border border-[var(--hairline)] bg-cabin text-[18px]"
+                          className="size-11 border border-[#b9b9b9] text-[18px] font-bold"
                         />
                       ))}
                     </InputOTP.Group>
@@ -132,7 +131,7 @@ export function SignInSheet() {
                 </div>
                 <Button
                   variant="ghost"
-                  className="mt-4 w-full text-ink-2"
+                  className="mt-4 w-full text-grey"
                   isDisabled={busy}
                   onPress={() => {
                     setStep("email");
@@ -145,7 +144,7 @@ export function SignInSheet() {
               </>
             )}
 
-            {error && <p className="meta mt-3 text-m">{error}</p>}
+            {error && <p className="mt-3 text-[14px] text-[#b81f27]">{error}</p>}
           </Modal.Body>
         </Modal.Dialog>
       </Modal.Container>
@@ -158,11 +157,11 @@ export function AccountButton() {
   const snap = useAccount();
   const user = snap.user;
 
-  if (user === null) return <span className="nav-link">·</span>;
+  if (user === null) return <span className="font-semibold hover:underline">·</span>;
 
   if (!user) {
     return (
-      <button type="button" onClick={account.open} className="nav-link">
+      <button type="button" onClick={account.open} className="font-semibold hover:underline">
         Sign in
       </button>
     );
@@ -171,11 +170,11 @@ export function AccountButton() {
   return (
     <span className="flex items-center gap-2">
       {user.plus && (
-        <span className="rounded-[2px] px-1.5 py-0.5 text-[12px] font-semibold text-y" style={{ background: "color-mix(in oklab, var(--y) 14%, transparent)" }}>
-          Plus
+        <span className="text-[14px] font-semibold text-curtain">
+          All frames
         </span>
       )}
-      <button type="button" onClick={() => void account.signOut()} className="nav-link">
+      <button type="button" onClick={() => void account.signOut()} className="font-semibold hover:underline">
         Sign out
       </button>
     </span>

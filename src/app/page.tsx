@@ -1,162 +1,84 @@
 import Link from "next/link";
-import { TEMPLATES } from "@/templates/templates";
-import { FILTERS } from "@/booth/filters";
-import { APP_NAME } from "@/shared/constants";
-import { SampleStrip } from "@/components/samples";
-import { Wordmark } from "@/components/wordmark";
-import { HeroPanel } from "@/components/hero-panel";
+import { FRAMES } from "@/frames/frames";
+import { SITE_URL } from "@/shared/constants";
+import { FrameWall } from "@/components/frame-wall";
+import { Hero } from "@/components/hero";
 import { AccountButton } from "@/components/sign-in";
+import { Wordmark } from "@/components/wordmark";
 
-/** Five finished strips, each named for what it refers to. */
-const SHELF = [
-  { id: "sticker-club", label: "Sticker club — 2×6, 4 frames" },
-  { id: "cat-cafe", label: "Cat café — 2×6, 4 frames" },
-  { id: "colour-negative", label: "Colour negative 400 — 2×6, 4 frames" },
-  { id: "till-receipt", label: "Till receipt — 2×6, 4 frames" },
-  { id: "two-cities", label: "Two cities — 2×6, 4 frames" },
-];
+const paid = FRAMES.filter((f) => f.premium).length;
 
 const FAQ = [
   {
     q: "Do my photos get uploaded?",
-    a: "No. The camera and the strip both run in your browser. When two of you shoot together the frames go browser to browser over WebRTC; our server only passes the connection details.",
+    a: "No. The camera, the countdown and the finished picture all happen in your browser. When two of you shoot together, the photos go straight from one browser to the other.",
   },
   {
-    q: "How does the long-distance booth work?",
-    a: "One of you sends a link. The two browsers connect directly, the countdown runs on both at once, and each window holds one of you on each side.",
-  },
-  {
-    q: "Do I need an account?",
-    a: "Not to shoot or download. An account only matters for the paid designs.",
-  },
-  {
-    q: "Does it work on a phone?",
-    a: "Yes, on the front camera, at a size worth printing.",
+    q: "How do two people in different places do it?",
+    a: "One of you sends a link. You see each other live, one of you presses the button, and both cameras go off together. In most frames you each get your own window, side by side.",
   },
   {
     q: "What does it cost?",
-    a: `${TEMPLATES.filter((t) => !t.premium).length} of the ${TEMPLATES.length} designs and ${FILTERS.filter((f) => !f.premium).length} of the ${FILTERS.length} filters are free. The rest is a one-off $4 unlock, not a subscription.`,
+    a: `${FRAMES.length - paid} of the ${FRAMES.length} frames are free and need no account. The other ${paid} are $4 together, once. You can try every one of them before paying.`,
+  },
+  {
+    q: "Can I print them?",
+    a: "Yes. Frames save at 1080 by 1920, which fills a phone screen or a story and prints well at postcard size. The plain strips are drawn to the shape of a real 2 by 6 inch strip.",
   },
 ];
 
 export default function Home() {
   return (
     <>
-      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-6">
+      <header className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-4 sm:px-6">
         <Wordmark />
-        <nav className="flex shrink-0 items-center gap-5">
-          {/* A phone has room for one destination, and it is the booth. */}
-          <Link href="/templates" className="nav-link hidden sm:inline">Designs</Link>
-          <Link href="/privacy" className="nav-link hidden sm:inline">Privacy</Link>
-          <Link href="/booth" className="nav-link whitespace-nowrap">Open the booth</Link>
-          <span className="hidden sm:inline"><AccountButton /></span>
+        <nav className="flex items-center gap-5 text-[15px] font-semibold">
+          <Link href="/privacy" className="hidden hover:underline sm:inline">Privacy</Link>
+          <AccountButton />
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1240px] px-6">
-        {/* ---------------- hero: the product running ---------------- */}
-        <section className="grid gap-10 pt-10 lg:grid-cols-12 lg:items-center lg:pt-16">
-          {/* On a phone the thing you do sits above the thing you read. */}
-          <div className="order-1 lg:order-2 lg:col-span-7">
-            <HeroPanel />
-          </div>
+      <main>
+        <Hero />
+        <FrameWall />
 
-          <div className="order-2 lg:order-1 lg:col-span-5">
-            <h1 className="display text-[clamp(2.5rem,4.4vw,3.5rem)]">
-              A photo booth two people can use from two different cities.
-            </h1>
-            <p className="mt-6 text-[17px] text-ink-2">
-              Four poses, three seconds apart, and a strip at the end. If a friend joins your session,
-              each window holds both of you — their camera, your camera, the same countdown.
+        <section className="mx-auto mt-20 grid w-full max-w-[1240px] items-center gap-x-14 gap-y-8 px-4 sm:px-6 md:mt-28 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/frames/neighbours-p.webp" alt="Two people in different cities, each at their own window of the same building" width={540} height={960} loading="lazy" className="w-full" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/frames/parcel-p.webp" alt="The same two people on the stamps of a parcel" width={540} height={960} loading="lazy" className="w-full" />
+          </div>
+          <div>
+            <h2 className="text-[clamp(2rem,4.6vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Neighbours, from two cities</h2>
+            <p className="mt-4 max-w-[30em] text-[18px] leading-[1.5] text-grey">
+              Send someone a link and they turn up in the window next to yours. The cameras go off at the same moment, so make half a heart each and see if you can line it up.
             </p>
-            <p className="meta mt-6">
-              4 shots · 3s apart · 2×6in at 300dpi ·{" "}
-              <Link href="/privacy" className="link">nothing leaves your browser</Link>
-            </p>
+            <Link href="/booth?f=neighbours&far=1" className="btn-red mt-6">Get a link to send</Link>
           </div>
         </section>
 
-        {/* ---------------- what comes out ---------------- */}
-        <section className="pt-24">
-          <h2 className="h-section">What comes out</h2>
-          <div className="-mx-6 mt-6 flex gap-5 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0">
-            {SHELF.map((s, i) => (
-              <figure key={s.id} className="w-[168px] shrink-0 sm:w-[196px]">
-                <div className="rounded-[2px] border border-[var(--hairline)]">
-                  <SampleStrip template={s.id} seed={i * 3} width={280} />
-                </div>
-                <figcaption className="mt-2 text-[13px] text-ink-2">{s.label}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------------- two cities ---------------- */}
-        <section className="pt-24">
-          <h2 className="h-section">Two cities</h2>
-          <div className="panel mt-6 p-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                { tick: "var(--m)", id: "long-distance", seed: 1 },
-                { tick: "var(--c)", id: "long-distance", seed: 5 },
-              ].map((side, i) => (
-                <div key={i} className="relative overflow-hidden rounded-[8px] bg-cabin p-4">
-                  <span
-                    aria-hidden
-                    className="absolute left-0 top-0 h-full w-[2px]"
-                    style={{ background: side.tick }}
-                  />
-                  <SampleStrip template={side.id} seed={side.seed} solo fitMax="max-h-[260px]" width={240} />
-                </div>
-              ))}
-            </div>
-            <p className="meta mt-4 text-center">Session BDGX · both cameras live</p>
-          </div>
-          <p className="mt-4 text-[15px] text-ink-2">
-            One of you opens a booth and sends the other the link. Both cameras run, the countdown runs
-            on both screens, and each of you ends up with the same strip.
-          </p>
-        </section>
-
-        {/* ---------------- designs ---------------- */}
-        <section className="pt-24">
-          <div className="flex items-baseline justify-between gap-6">
-            <h2 className="h-section">{TEMPLATES.length} designs</h2>
-            <Link href="/templates" className="nav-link">See all</Link>
-          </div>
-          <div className="-mx-6 mt-6 flex gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0">
-            {["strawberry-milk", "little-road-trip", "garden-gate", "petting-zoo", "love-letter", "flush-black", "cloakroom", "valentines"].map((id, i) => (
-              <div key={id} className="w-[124px] shrink-0 rounded-[2px] border border-[var(--hairline)]">
-                <SampleStrip template={id} seed={i * 2 + 1} width={200} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------------- questions ---------------- */}
-        <section className="pt-24">
-          <h2 className="h-section">Questions</h2>
-          <dl className="mt-6 max-w-[62ch]">
+        <section className="mx-auto mt-20 w-full max-w-[1240px] px-4 sm:px-6 md:mt-28">
+          <h2 className="text-[28px] font-extrabold tracking-[-0.02em]">Good to know</h2>
+          <dl className="mt-5 grid gap-x-14 gap-y-8 md:grid-cols-2">
             {FAQ.map((f) => (
-              <div key={f.q} className="rule py-5 first:border-t-0 first:pt-0">
-                <dt className="text-[17px] font-semibold">{f.q}</dt>
-                <dd className="mt-2 text-[15px] text-ink-2">{f.a}</dd>
+              <div key={f.q}>
+                <dt className="text-[18px] font-bold">{f.q}</dt>
+                <dd className="mt-1.5 max-w-[36em] text-[16px] leading-[1.55] text-grey">{f.a}</dd>
               </div>
             ))}
           </dl>
+          <p className="mt-10 text-[14px] text-grey">The people in the sample pictures, and the scenes themselves, were made with an image generator.</p>
         </section>
       </main>
 
-      <footer className="mt-24 border-t border-[var(--hairline-2)]">
-        <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7">
-          <Wordmark />
-          <nav className="flex gap-6">
-            <Link href="/templates" className="nav-link">Designs</Link>
-            <Link href="/privacy" className="nav-link">Privacy</Link>
-            <a href="https://dealwithmuhammad.com" className="nav-link">DWM</a>
-          </nav>
-          <span className="meta text-[11px]">2×6in · 300dpi · PNG</span>
-        </div>
+      <footer className="mx-auto mt-16 flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 border-t border-line px-4 py-7 text-[15px] sm:px-6">
+        <Wordmark />
+        <nav className="flex gap-6">
+          <a href="#frames" className="hover:underline">Frames</a>
+          <Link href="/privacy" className="hover:underline">Privacy</Link>
+          <a href="https://dealwithmuhammad.com" className="hover:underline">Made by DWM</a>
+        </nav>
       </footer>
 
       <script
@@ -165,12 +87,8 @@ export default function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            name: APP_NAME,
-            mainEntity: FAQ.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
+            url: SITE_URL,
+            mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
           }),
         }}
       />
