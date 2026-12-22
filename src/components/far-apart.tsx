@@ -106,7 +106,7 @@ export function FarApart({ open, onOpenChange, joinCode, stream, remote }: {
         <Modal.Dialog aria-label="Shoot with someone far away" className="sheet">
           <Modal.CloseTrigger />
           <Modal.Header>
-            <Modal.Heading className="pr-9 text-[22px] font-extrabold leading-tight">{there ? "You're both in" : "Shoot with someone far away"}</Modal.Heading>
+            <Modal.Heading className="pr-9 text-[22px] font-extrabold leading-tight">{there && net.connected ? "You're both in" : "Shoot with someone far away"}</Modal.Heading>
           </Modal.Header>
           <Modal.Body>
             {there ? (

@@ -53,6 +53,15 @@ export function Booth({ startFrame, joinCode, demo, openFar = false }: { startFr
   const unlocked = hasPlus(me) || preview;
   const linked = phase === "ready" ? net.peerPresent : pair;
   const guest = net.peerPresent && !net.isHost;
+  /** They are here, but the two browsers haven't managed to reach each other yet. */
+  const joining = net.peerPresent && !net.connected;
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    setStuck(false);
+    if (!joining) return;
+    const t = setTimeout(() => setStuck(true), 12_000);
+    return () => clearTimeout(t);
+  }, [joining]);
   const look = lookOrDefault(lookId);
   const css = lookCss(look);
   const n = frame.slots.length;
@@ -478,7 +487,7 @@ export function Booth({ startFrame, joinCode, demo, openFar = false }: { startFr
       top={
         <>
           <Link href="/" className="grid size-11 place-items-center" aria-label="Back to the frames"><Close /></Link>
-          <span className="text-[15px] font-semibold">{net.peerPresent ? "You're both in" : frame.name}</span>
+          <span className="text-[15px] font-semibold">{net.connected && net.peerPresent ? "You're both in" : frame.name}</span>
           <button type="button" className="grid size-11 place-items-center" aria-pressed={sound} aria-label={sound ? "Turn the countdown sound off" : "Turn the countdown sound on"} onClick={() => setSound((v) => !v)}><Sound on={sound} /></button>
         </>
       }
@@ -494,6 +503,16 @@ export function Booth({ startFrame, joinCode, demo, openFar = false }: { startFr
           </div>
         ) : !cam.stream ? (
           <p className="bg-black/70 px-4 py-2.5 text-[15px] text-white">Allow the camera to step inside</p>
+        ) : joining ? (
+          stuck ? (
+            <div className="max-w-[300px] bg-white p-5 text-center text-[#161616]">
+              <p className="text-[17px] font-bold">Your two networks won&apos;t connect</p>
+              <p className="mt-1.5 text-[15px] leading-snug text-[#555]">Some mobile and office networks block a direct line between two people. Try again with one of you on home Wi-Fi.</p>
+              <Button className="btn-dark mt-4 w-full" onPress={() => link.leave()}>Carry on by myself</Button>
+            </div>
+          ) : (
+            <p className="bg-black/70 px-4 py-2.5 text-[15px] text-white">Connecting your two cameras…</p>
+          )
         ) : null
       }
       bottom={
@@ -524,7 +543,7 @@ export function Booth({ startFrame, joinCode, demo, openFar = false }: { startFr
             {guest ? (
               <p className="px-2 text-center text-[15px] text-white/75">They press the button.<br />Get ready.</p>
             ) : (
-              <button type="button" onClick={start} disabled={!cam.stream} aria-label={`Take ${takesNeeded(n, net.peerPresent)} ${takesNeeded(n, net.peerPresent) === 1 ? "photo" : "photos"}`} className="shutter disabled:opacity-35"><span /></button>
+              <button type="button" onClick={start} disabled={!cam.stream || joining} aria-label={`Take ${takesNeeded(n, net.peerPresent)} ${takesNeeded(n, net.peerPresent) === 1 ? "photo" : "photos"}`} className="shutter disabled:opacity-35"><span /></button>
             )}
             <div className="flex items-center gap-1 justify-self-end">
               <button type="button" onClick={() => chooser.current?.click()} aria-label="Use photos I already have" className="grid size-12 place-items-center"><Pictures /></button>
